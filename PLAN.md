@@ -42,7 +42,7 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [ ] [T9.3](docs/guide.md#phase-9-testing-and-validation) Test the monitoring (TC-07–11) · 3 h
 - [ ] [T10.1](docs/guide.md#t101-failure-injection-script-and-scenarios) Failure demos · 3 h
 - [ ] [T11.4](docs/guide.md#phase-11-documentation-diagrams-and-presentation) README · 2 h
-- [ ] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
+- [x] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
 
 ## Devika
 
