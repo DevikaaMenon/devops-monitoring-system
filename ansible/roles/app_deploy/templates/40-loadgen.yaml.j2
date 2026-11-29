@@ -1,0 +1,40 @@
+# Content owner: Bhavana (T5.5)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: {{ app_namespace }}
+  labels: {app.kubernetes.io/name: loadgen}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: loadgen}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: loadgen}
+    spec:
+      containers:
+        - name: loadgen
+          image: curlimages/curl:8.23.0
+          env:
+            - {name: TARGET, value: "http://{{ app_name }}.{{ app_namespace }}.svc.cluster.local"}
+            - {name: SLEEP, value: "{{ loadgen_sleep_seconds }}"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                for p in book laptop phone headphones keyboard; do
+                  curl -s -o /dev/null "$TARGET/api/orders"
+                  curl -s -o /dev/null -X POST -H 'Content-Type: application/json' \
+                       -d "{\"product\":\"$p\",\"quantity\":1}" "$TARGET/api/orders"
+                  i=$((i+1))
+                  [ $((i % 10)) -eq 0 ] && curl -s -o /dev/null "$TARGET/api/slow"
+                  [ $((i % 25)) -eq 0 ] && curl -s -o /dev/null -X POST \
+                       -H 'Content-Type: application/json' -d '{"product":"car"}' "$TARGET/api/orders"
+                  sleep "$SLEEP"
+                done
+              done
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}
