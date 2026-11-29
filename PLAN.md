@@ -86,7 +86,7 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 ## Everyone
 
 - [ ] [T1.1](docs/guide.md#t11-kickoff-scope-freeze-and-working-agreement) Kickoff meeting · 2 h
-- [ ] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ☐ · Bhavana ☐_
+- [ ] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ✓ · Bhavana ☐_
 - [ ] [T10.4](docs/guide.md#t104-demo-runbook-and-rehearsals) Rehearse the demo twice · 3 h
 - [ ] [T11.2](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your report sections · 6 h
 - [ ] [T11.3](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your slides · 2 h
