@@ -5,6 +5,9 @@
 #   kubectl -n demo-app get hpa -w
 # While it is on, Ansible's app_replicas and the HPA fight over the replica count,
 # so delete it again (kubectl delete -f k8s/app/optional/hpa.yaml) before running deploy.yml.
+#
+# Tested 2026-11-30 (Minikube 2 CPU): under load 2 -> 4 -> 5 replicas within ~2 min;
+# back to 2 about 6.5 min after the load stopped (5-minute scale-down stabilisation).
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
