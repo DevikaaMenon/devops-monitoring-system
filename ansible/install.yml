@@ -1,0 +1,8 @@
+# T2.4: provision a laptop. Needs sudo:  ansible-playbook install.yml -K
+- name: Provision workstation
+  hosts: workstation
+  become: true
+  roles:
+    - common
+    - docker
+    - k8s_tools

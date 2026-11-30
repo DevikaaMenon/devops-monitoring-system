@@ -1,0 +1,15 @@
+- name: Restart Docker
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+  notify: Remind restart clusters
+
+- name: Remind restart clusters
+  ansible.builtin.debug:
+    msg: >-
+      Docker was restarted to apply the DNS change. Running Minikube clusters stopped;
+      start them again with `minikube start` (and `minikube start -p <profile>`).
+
+- name: Remind relogin
+  ansible.builtin.debug:
+    msg: "User {{ target_user }} was added to the docker group. Log out and back in (or reboot) before running deploy.yml."

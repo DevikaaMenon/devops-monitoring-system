@@ -47,8 +47,8 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 ## Devika
 
 - [x] [T1.3](docs/guide.md#t13-repository-branching-and-folder-skeleton) Set up GitHub repo · 2 h
-- [ ] [T2.1](docs/guide.md#t21-install-the-ansible-control-node-bootstrap) Install Ansible · 3 h
-- [ ] [T2.2](docs/guide.md#t22-ansible-project-config-inventory-variables-vault) Ansible config, inventory, variables, Vault · 3 h
+- [x] [T2.1](docs/guide.md#t21-install-the-ansible-control-node-bootstrap) Install Ansible · 3 h
+- [x] [T2.2](docs/guide.md#t22-ansible-project-config-inventory-variables-vault) Ansible config, inventory, variables, Vault · 3 h
 - [ ] [T2.3](docs/guide.md#t23-roles-common-and-docker) Ansible: install Docker · 5 h
 - [ ] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Ansible: install kubectl + Minikube · 4 h
 - [ ] [T5.1](docs/guide.md#t51-start-and-verify-the-minikube-cluster-manual) Start Minikube · 2 h
@@ -56,7 +56,6 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [ ] [T6.5](docs/guide.md#t65-kube-state-metrics) kube-state-metrics · 3 h
 - [ ] [T7.1](docs/guide.md#t71-grafana-secret-deployment-and-service) Deploy Grafana · 3 h
 - [ ] [T7.2](docs/guide.md#t72-data-source-and-dashboard-provisioning) Connect Grafana to Prometheus · 3 h
-- [ ] [T7.3](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Application dashboard · 3 h
 - [ ] [T7.4](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Kubernetes dashboard · 4 h
 - [ ] [T8.1](docs/guide.md#t81-role-minikube_cluster) Ansible role: Minikube · 4 h
 - [ ] [T8.4](docs/guide.md#t84-playbooks-deployyml-siteyml-teardownyml) Ansible playbooks · 3 h

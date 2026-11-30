@@ -31,7 +31,6 @@ T6.6,Alert and recording rules,P6 Prometheus,M3,Bhavana,M3,T6.2,3 h,3,no
 T6.7,Validate targets and key PromQL queries,P6 Prometheus,M3,Bhavana,M3,"T6.3–T6.6, T5.5",2 h,3,no
 T7.1,"Grafana Secret, Deployment and Service",P7 Grafana,M2,Devika,M2,T6.3,3 h,3,no
 T7.2,Data source and dashboard provisioning,P7 Grafana,M2,Devika,M2,T7.1,3 h (includes the dashboards ConfigMap integration that was T7.6),3,no
-T7.3,/ T7.4 / T7.5 The three dashboards (one per member),P7 Grafana,M2,Devika,M2,T7.1,3 h (includes the dashboards ConfigMap integration that was T7.6),3,no
 T7.3,Dashboard: Orders API - Application Overview,P7 Grafana,M1,Divyanth,M1,"T7.2, T6.7",5 h,3,no
 T7.4,Dashboard: Kubernetes Workloads,P7 Grafana,M2,Devika,M2,"T7.2, T6.5",4 h,3,no
 T7.5,Dashboard: Node & Platform Health,P7 Grafana,M3,Bhavana,M3,"T7.2, T6.4",4 h,3,no

@@ -1,0 +1,57 @@
+# One place for every value. Override per laptop in ansible/host_vars/localhost.yml
+# (git-ignored), or on the command line with -e name=value.
+
+# ---- paths ----
+project_root: "{{ playbook_dir | dirname }}"
+rendered_dir: "{{ project_root }}/k8s/rendered"
+target_user: "{{ lookup('env', 'USER') }}"
+
+# ---- tool versions (docs/CONTRACT.md) ----
+kubectl_version: v1.37.2
+minikube_version: v1.39.0
+k8s_version: v1.37.0
+
+# ---- Docker ----
+# DNS servers for containers, written to /etc/docker/daemon.json.
+# Empty = leave Docker's DNS setting alone.
+docker_dns: []
+
+# ---- cluster ----
+# Use a separate profile if this laptop already runs another Minikube cluster.
+minikube_profile: minikube
+# kubectl config file used by the playbooks. Point it at a separate file
+# (e.g. "{{ project_root }}/.kube/config") to keep this project out of ~/.kube/config.
+kubeconfig_path: "{{ lookup('env', 'HOME') }}/.kube/config"
+minikube_cpus: 4
+minikube_memory_mb: 6144
+minikube_addons: [metrics-server]
+
+# ---- application (Divyanth) ----
+app_name: orders-api
+app_namespace: demo-app
+app_image: orders-api
+app_version: "1.0.0"
+app_replicas: 2
+app_error_rate: "0.0"
+app_nodeport: 30080
+loadgen_sleep_seconds: "0.3"
+quota_max_pods: 10
+
+# ---- monitoring (Bhavana: Prometheus · Devika: Grafana, kube-state-metrics) ----
+monitoring_namespace: monitoring
+prometheus_image: prom/prometheus:v3.15.1
+prometheus_scrape_interval: 15s
+prometheus_retention: 2d
+prometheus_nodeport: 30090
+node_exporter_image: prom/node-exporter:v1.12.1
+ksm_image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+grafana_image: grafana/grafana:13.2.6
+grafana_nodeport: 30030
+grafana_admin_user: admin
+grafana_admin_password: "{{ vault_grafana_admin_password }}"
+
+# Environment every play passes to minikube, kubectl and the kubernetes.core modules
+platform_env:
+  MINIKUBE_PROFILE: "{{ minikube_profile }}"
+  KUBECONFIG: "{{ kubeconfig_path }}"
+  K8S_AUTH_KUBECONFIG: "{{ kubeconfig_path }}"
