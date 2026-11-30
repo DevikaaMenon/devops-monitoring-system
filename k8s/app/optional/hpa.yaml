@@ -1,0 +1,29 @@
+# T5.7 (optional) Horizontal Pod Autoscaler. Not applied by `kubectl apply -f k8s/app/`
+# because it lives in a sub-folder. Apply it by hand for the autoscaling demo:
+#   kubectl apply -f k8s/app/optional/hpa.yaml
+#   hey -z 2m -c 50 http://$(minikube ip):30080/api/orders
+#   kubectl -n demo-app get hpa -w
+# While it is on, Ansible's app_replicas and the HPA fight over the replica count,
+# so delete it again (kubectl delete -f k8s/app/optional/hpa.yaml) before running deploy.yml.
+#
+# Tested 2026-11-30 (Minikube 2 CPU): under load 2 -> 4 -> 5 replicas within ~2 min;
+# back to 2 about 6.5 min after the load stopped (5-minute scale-down stabilisation).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders-api
+  namespace: demo-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

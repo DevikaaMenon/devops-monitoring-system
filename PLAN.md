@@ -26,23 +26,23 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 ## Divyanth
 
 - [ ] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Run Devika's `install.yml` on your laptop · 1 h
-- [ ] [T3.1](docs/guide.md#t31-flask-application-with-business-endpoints) Flask orders API · 4 h
-- [ ] [T3.2](docs/guide.md#t32-prometheus-instrumentation) Add metrics to the app · 4 h
-- [ ] [T3.3](docs/guide.md#t33-health-readiness-and-failure-injection-endpoints) Health and failure endpoints · 3 h
-- [ ] [T3.4](docs/guide.md#t34-unit-tests) Unit tests · 3 h
-- [ ] [T4.1](docs/guide.md#t41-dockerfile-and-dockerignore) Dockerfile · 3 h
-- [ ] [T4.2](docs/guide.md#t42-build-run-and-verify-the-container-versioning-policy) Build and test the image · 2 h
-- [ ] [T4.3](docs/guide.md#t43-load-the-image-into-minikube) Load the image into Minikube · 1 h
-- [ ] [T5.2](docs/guide.md#t52-namespaces-and-app-configmap) Namespace + ConfigMap · 1 h
-- [ ] [T5.3](docs/guide.md#t53-deployment-with-replicas-probes-resources-and-rolling-update) Deployment (2 replicas) · 4 h
-- [ ] [T5.4](docs/guide.md#t54-service-and-access-verification) Service · 2 h
+- [x] [T3.1](docs/guide.md#t31-flask-application-with-business-endpoints) Flask orders API · 4 h
+- [x] [T3.2](docs/guide.md#t32-prometheus-instrumentation) Add metrics to the app · 4 h
+- [x] [T3.3](docs/guide.md#t33-health-readiness-and-failure-injection-endpoints) Health and failure endpoints · 3 h
+- [x] [T3.4](docs/guide.md#t34-unit-tests) Unit tests · 3 h
+- [x] [T4.1](docs/guide.md#t41-dockerfile-and-dockerignore) Dockerfile · 3 h
+- [x] [T4.2](docs/guide.md#t42-build-run-and-verify-the-container-versioning-policy) Build and test the image · 2 h
+- [x] [T4.3](docs/guide.md#t43-load-the-image-into-minikube) Load the image into Minikube · 1 h
+- [x] [T5.2](docs/guide.md#t52-namespaces-and-app-configmap) Namespace + ConfigMap · 1 h
+- [x] [T5.3](docs/guide.md#t53-deployment-with-replicas-probes-resources-and-rolling-update) Deployment (2 replicas) · 4 h
+- [x] [T5.4](docs/guide.md#t54-service-and-access-verification) Service · 2 h
 - [ ] [T7.3](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Application dashboard · 5 h
 - [ ] [T8.2](docs/guide.md#t82-role-app_deploy) Ansible role: deploy app · 6 h
 - [ ] [T8.6](docs/guide.md#t86-clean-rebuild-and-idempotency-test-on-a-second-laptop) Rebuild everything from scratch on your laptop · 2 h
 - [ ] [T9.3](docs/guide.md#phase-9-testing-and-validation) Test the monitoring (TC-07–11) · 3 h
 - [ ] [T10.1](docs/guide.md#t101-failure-injection-script-and-scenarios) Failure demos · 3 h
 - [ ] [T11.4](docs/guide.md#phase-11-documentation-diagrams-and-presentation) README · 2 h
-- [ ] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
+- [x] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
 
 ## Devika
 
