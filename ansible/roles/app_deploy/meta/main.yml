@@ -1,0 +1,7 @@
+galaxy_info:
+  role_name: app_deploy
+  author: Divyanth
+  description: Build, load and deploy orders-api to Minikube
+  license: MIT
+  min_ansible_version: "2.21"
+dependencies: []
