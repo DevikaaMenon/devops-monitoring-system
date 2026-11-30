@@ -1,3 +1,16 @@
+# Each Minikube cluster runs systemd, kubelet and containerd inside a container, and they
+# all use inotify watchers. Ubuntu's default (128 instances) runs out with two clusters, and
+# systemd/apt then print "Failed to allocate directory watch: Too many open files".
+- name: Raise inotify limits for Kubernetes-in-Docker
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-kubernetes-inotify.conf
+    reload: true
+  loop:
+    - {name: fs.inotify.max_user_instances, value: "{{ inotify_max_user_instances }}"}
+    - {name: fs.inotify.max_user_watches, value: "{{ inotify_max_user_watches }}"}
+
 - name: Install base packages
   ansible.builtin.apt:
     name: [ca-certificates, curl, gnupg, git, jq, conntrack, python3-venv]
