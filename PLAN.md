@@ -49,8 +49,8 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [x] [T1.3](docs/guide.md#t13-repository-branching-and-folder-skeleton) Set up GitHub repo · 2 h
 - [x] [T2.1](docs/guide.md#t21-install-the-ansible-control-node-bootstrap) Install Ansible · 3 h
 - [x] [T2.2](docs/guide.md#t22-ansible-project-config-inventory-variables-vault) Ansible config, inventory, variables, Vault · 3 h
-- [ ] [T2.3](docs/guide.md#t23-roles-common-and-docker) Ansible: install Docker · 5 h · _written and tested without sudo; finish by running `ansible-playbook install.yml -K`_
-- [ ] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Ansible: install kubectl + Minikube · 4 h · _written and tested without sudo; finish by running `ansible-playbook install.yml -K`_
+- [x] [T2.3](docs/guide.md#t23-roles-common-and-docker) Ansible: install Docker · 5 h
+- [x] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Ansible: install kubectl + Minikube · 4 h
 - [x] [T5.1](docs/guide.md#t51-start-and-verify-the-minikube-cluster-manual) Start Minikube · 2 h
 - [x] [T5.6](docs/guide.md#t56-namespace-resource-management-limitrange--resourcequota) Quota and limits · 2 h
 - [x] [T6.5](docs/guide.md#t65-kube-state-metrics) kube-state-metrics · 3 h

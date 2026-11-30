@@ -24,3 +24,11 @@ Tested 2026-11-30 on Devika's laptop: Minikube profile `proj31` (4 CPU / 6 GB, K
 | ID | Test | Expected | Actual | Result |
 |---|---|---|---|---|
 | TC-13b | Scale to 12 with quota `pods: 10` | Max 10 pods; `exceeded quota` event; `OrdersApiDegraded` fires | 9 app + 1 loadgen = 10; event present; alert firing within 46 s; Ansible restored 2 replicas | ✅ Pass |
+
+## TC-15 (part a): provisioning with Ansible on Devika's laptop
+
+| ID | Test | Expected | Actual | Result |
+|---|---|---|---|---|
+| TC-15a | `ansible-playbook install.yml -K`, run until stable, then once more | Last run `changed=0, failed=0` | Run 1: inotify limits raised, DNS fixed, Docker restarted. Run 2: fixed DNS list removed. Run 3: `ok=12 changed=0 failed=0 skipped=3` (Docker's apt source already existed, so it was skipped) | ✅ Pass |
+
+After the DNS change: a lookup inside the Minikube node takes 0.04 s (was 8 s), a new image pulls in 4.7 s, and plain `docker build` works without workarounds. Divyanth and Bhavana still need to run `install.yml` on their laptops.
