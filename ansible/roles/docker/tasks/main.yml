@@ -41,17 +41,20 @@
     src: /etc/docker/daemon.json
   register: docker_daemon_raw
   failed_when: false
-  when: docker_dns | length > 0
+  when: docker_dns | length > 0 or docker_dns_use_host | bool
 
-- name: Set DNS servers for containers (keeps all other daemon settings)
+- name: Set or remove fixed DNS servers for containers (keeps all other daemon settings)
+  vars:
+    docker_daemon_current: "{{ (docker_daemon_raw.content | b64decode | from_json) if docker_daemon_raw.content is defined else {} }}"
+    docker_daemon_wanted: >-
+      {{ docker_daemon_current | dict2items | rejectattr('key', 'equalto', 'dns') | items2dict
+         if docker_dns_use_host | bool else docker_daemon_current | combine({'dns': docker_dns}) }}
   ansible.builtin.copy:
     dest: /etc/docker/daemon.json
-    content: >-
-      {{ ((docker_daemon_raw.content | b64decode | from_json) if docker_daemon_raw.content is defined else {})
-         | combine({'dns': docker_dns}) | to_nice_json(indent=2) }}
+    content: "{{ docker_daemon_wanted | to_nice_json(indent=2) }}\n"
     mode: "0644"
     backup: true
-  when: docker_dns | length > 0
+  when: docker_dns | length > 0 or docker_dns_use_host | bool
   notify: Restart Docker
 
 - name: Ensure Docker is running and enabled

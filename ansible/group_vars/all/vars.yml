@@ -16,8 +16,12 @@ inotify_max_user_instances: 512
 inotify_max_user_watches: 524288
 
 # ---- Docker ----
-# DNS servers for containers, written to /etc/docker/daemon.json.
-# Empty = leave Docker's DNS setting alone.
+# Container DNS (/etc/docker/daemon.json):
+#   docker_dns_use_host: true  -> remove any fixed servers, so containers use whatever DNS
+#                                 the laptop has on the current network (recommended)
+#   docker_dns: [1.1.1.1, ...] -> use these servers everywhere
+#   neither                    -> leave Docker's DNS setting alone
+docker_dns_use_host: false
 docker_dns: []
 
 # ---- cluster ----
