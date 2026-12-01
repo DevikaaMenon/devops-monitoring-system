@@ -1,0 +1,37 @@
+# T8.3 (Bhavana): render the monitoring manifests from group_vars and apply them.
+- name: Ensure rendered manifest directory exists
+  ansible.builtin.file:
+    path: "{{ rendered_dir }}/monitoring"
+    state: directory
+    mode: "0700"
+
+- name: Render monitoring manifests
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ rendered_dir }}/monitoring/{{ item }}"
+    mode: "0600"   # 59-grafana-secret.yaml contains the Grafana password
+  loop: "{{ monitoring_manifests }}"
+  no_log: "{{ 'secret' in item }}"
+
+- name: Apply monitoring manifests and wait for them to be ready
+  kubernetes.core.k8s:
+    state: present
+    src: "{{ rendered_dir }}/monitoring/{{ item }}"
+    wait: true
+    wait_timeout: 300
+  loop: "{{ monitoring_manifests }}"
+  no_log: "{{ 'secret' in item }}"
+
+# The shell module copies the dashboard JSON byte for byte; templating it through
+# Ansible would turn the JSON text into a dictionary.
+- name: Build/refresh the Grafana dashboards ConfigMap from grafana/dashboards/*.json
+  ansible.builtin.shell: >-
+    set -o pipefail &&
+    kubectl -n {{ monitoring_namespace }} create configmap grafana-dashboards
+    --from-file="{{ project_root }}/grafana/dashboards/" --dry-run=client -o yaml
+    | kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: monitoring_dashboards_cm
+  changed_when: "'unchanged' not in monitoring_dashboards_cm.stdout"
+  notify: Restart Grafana

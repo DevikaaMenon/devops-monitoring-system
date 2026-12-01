@@ -1,0 +1,40 @@
+# T7.2 (Devika): Grafana reads these at start-up. The data source UID "prometheus"
+# is fixed in docs/CONTRACT.md; every dashboard JSON refers to it.
+# The dashboards themselves come from grafana/dashboards/*.json:
+#   kubectl -n monitoring create configmap grafana-dashboards \
+#     --from-file=grafana/dashboards/ --dry-run=client -o yaml | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: {{ monitoring_namespace }}
+data:
+  prometheus.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus.{{ monitoring_namespace }}.svc.cluster.local:9090
+        isDefault: true
+        editable: false
+        jsonData:
+          timeInterval: 15s
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: {{ monitoring_namespace }}
+data:
+  provider.yml: |
+    apiVersion: 1
+    providers:
+      - name: project31
+        folder: "DevOps Monitoring Platform"
+        type: file
+        disableDeletion: true
+        updateIntervalSeconds: 30
+        options:
+          path: /var/lib/grafana/dashboards

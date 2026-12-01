@@ -1,0 +1,47 @@
+# T6.4 (Bhavana): node metrics. With the Minikube Docker driver the 'node' shares the laptop's kernel,
+# so CPU/memory figures largely describe the laptop.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: {{ monitoring_namespace }}
+  labels: { app.kubernetes.io/name: node-exporter }
+spec:
+  selector:
+    matchLabels: { app.kubernetes.io/name: node-exporter }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: node-exporter }
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: node-exporter
+          image: {{ node_exporter_image }}
+          args:
+            - --path.rootfs=/host/root
+            - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
+          ports:
+            - { name: metrics, containerPort: 9100, hostPort: 9100 }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 64Mi }
+          volumeMounts:
+            - { name: root, mountPath: /host/root, readOnly: true, mountPropagation: HostToContainer }
+      tolerations:
+        - operator: Exists
+      volumes:
+        - name: root
+          hostPath: { path: / }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-exporter
+  namespace: {{ monitoring_namespace }}
+  labels: { app.kubernetes.io/name: node-exporter }
+spec:
+  clusterIP: None
+  selector: { app.kubernetes.io/name: node-exporter }
+  ports:
+    - { name: metrics, port: 9100, targetPort: metrics }
