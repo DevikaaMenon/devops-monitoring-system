@@ -1,0 +1,71 @@
+# If Docker's apt source is already configured (e.g. Docker was installed by hand), leave it
+# alone: a second entry with a different key file makes apt refuse to read any sources.
+- name: Check for an existing Docker apt source
+  ansible.builtin.shell: grep -rlsE 'download\.docker\.com/linux/ubuntu' /etc/apt/sources.list /etc/apt/sources.list.d/ || true
+  register: docker_existing_source
+  changed_when: false
+
+- name: Add Docker's apt repository (only when none is configured yet)
+  when: docker_existing_source.stdout | length == 0
+  block:
+    - name: Ensure apt keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Docker GPG key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Add Docker apt repository
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_distribution_release }}"
+        components: stable
+        architectures: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+        signed_by: /etc/apt/keyrings/docker.asc
+
+- name: Install Docker Engine
+  ansible.builtin.apt:
+    name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin]
+    state: present
+    update_cache: true
+
+- name: Read current Docker daemon settings
+  ansible.builtin.slurp:
+    src: /etc/docker/daemon.json
+  register: docker_daemon_raw
+  failed_when: false
+  when: docker_dns | length > 0 or docker_dns_use_host | bool
+
+- name: Set or remove fixed DNS servers for containers (keeps all other daemon settings)
+  vars:
+    docker_daemon_current: "{{ (docker_daemon_raw.content | b64decode | from_json) if docker_daemon_raw.content is defined else {} }}"
+    docker_daemon_wanted: >-
+      {{ docker_daemon_current | dict2items | rejectattr('key', 'equalto', 'dns') | items2dict
+         if docker_dns_use_host | bool else docker_daemon_current | combine({'dns': docker_dns}) }}
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ docker_daemon_wanted | to_nice_json(indent=2) }}\n"
+    mode: "0644"
+    backup: true
+  when: docker_dns | length > 0 or docker_dns_use_host | bool
+  notify: Restart Docker
+
+- name: Ensure Docker is running and enabled
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add user to docker group
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    groups: docker
+    append: true
+  notify: Remind relogin

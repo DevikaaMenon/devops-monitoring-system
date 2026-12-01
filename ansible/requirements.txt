@@ -1,0 +1,6 @@
+# Python packages for the Ansible control node (installed into ~/.venvs/ansible by scripts/bootstrap.sh)
+ansible-core>=2.21,<2.22
+kubernetes>=33
+docker>=7.1
+ansible-lint>=25
+yamllint>=1.35

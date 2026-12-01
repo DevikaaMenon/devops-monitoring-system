@@ -1,0 +1,35 @@
+# T8.4: cluster + app + monitoring + checks.   ansible-playbook deploy.yml
+# Run one part only with --tags cluster | app | monitoring | verify.
+- name: Deploy cluster, application and monitoring
+  hosts: workstation
+  gather_facts: true
+  environment: "{{ platform_env }}"
+  roles:
+    - role: minikube_cluster
+      tags: [cluster]
+    - role: app_deploy
+      tags: [app]
+  tasks:
+    # Bhavana's roles (T8.3, T8.5). Skipped with a message until they are merged.
+    - name: Deploy monitoring (role monitoring)
+      ansible.builtin.include_role:
+        name: monitoring
+        apply:
+          tags: [monitoring]
+      when: (playbook_dir ~ '/roles/monitoring/tasks/main.yml') is file
+      tags: [monitoring]
+
+    - name: Verify the platform (role verify)
+      ansible.builtin.include_role:
+        name: verify
+        apply:
+          tags: [verify]
+      when: (playbook_dir ~ '/roles/verify/tasks/main.yml') is file
+      tags: [verify]
+
+    - name: Note missing roles
+      ansible.builtin.debug:
+        msg: "Role '{{ item }}' isn't in the repo yet, so it was skipped."
+      loop: [monitoring, verify]
+      when: (playbook_dir ~ '/roles/' ~ item ~ '/tasks/main.yml') is not file
+      tags: [monitoring, verify]

@@ -1,0 +1,6 @@
+# Copy to localhost.yml (git-ignored) to override settings for your laptop only.
+# minikube_cpus: 2
+# minikube_memory_mb: 4096
+# minikube_profile: proj31                          # if you already use the default cluster for something else
+# kubeconfig_path: "{{ project_root }}/.kube/config"
+# docker_dns_use_host: true                         # if containers can't resolve hostnames

@@ -23,3 +23,15 @@ S4 is the point of the project: Kubernetes thinks everything is fine while users
 | S4 | *Error ratio* ~25 %; 500s in *Requests by status code*; `OrdersApiHighErrorRate` Pending → Firing after 1 min; back to 0 after `heal` | | | |
 
 Screenshots (before / during / after): `docs/screenshots/TC-12-S1-*.png` … `TC-12-S4-*.png`.
+
+## Resource governance: S8–S9 (Devika, T10.3)
+
+Checked 2026-11-30 on Devika's laptop: Minikube profile `proj31` (4 CPU / 6 GB), 2 replicas + loadgen, Prometheus from the guide, quota `pods: 10`.
+
+| ID | Command | Expected | Observed | Pass |
+|---|---|---|---|---|
+| S8 | `kubectl -n demo-app scale deploy/orders-api --replicas=12` | Only 9 app pods (+ loadgen = 10); `exceeded quota` event; desired 12 vs available 9; `OrdersApiDegraded` fires; quota pods 100 % | 9 app pods Running, 10 pods in namespace; event `exceeded quota: demo-app-quota, requested: pods=1`; Prometheus: desired 12 / available 9, quota pods 100 %; `OrdersApiDegraded` **firing** within 46 s | ✅ |
+| S8 restore | `ansible-playbook deploy.yml --tags app` | Ansible puts the declared 2 replicas back (drift corrected) | Only `20-deployment.yaml` reported `changed`; back to 2/2 | ✅ |
+| S9 | `kubectl -n demo-app run hey --image=williamyeh/hey --restart=Never -- -z 75s -c 30 http://orders-api/api/orders` | CPU vs limit near 100 % (throttled at 250m); node CPU rises | CPU vs limit: 1 % → **100 %** and 83 % for the two pods; node CPU 7.4 % → 12.4 %; 264 req/s, 19 864 × 200, average 113 ms on the client | ✅ |
+
+**Finding (S9):** the client saw average latency rise from about 10 ms to 113 ms, but the app's own p95 (`orders_api:latency_p95:5m`) did not rise. The histogram only times the Flask handler, not the time a request waits in gunicorn's queue when all 4 threads are busy. CPU throttling is visible in the container metrics, but queueing delay is not. That's worth a line in the limitations, or a fix later (more threads, or measure at the Service/ingress).

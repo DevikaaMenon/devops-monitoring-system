@@ -908,6 +908,7 @@ spec:
       default:        { cpu: 200m, memory: 128Mi }
       defaultRequest: { cpu: 50m,  memory: 64Mi }
       max:            { cpu: 500m, memory: 256Mi }
+---
 apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -963,6 +964,7 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata: { name: prometheus, namespace: monitoring }
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata: { name: prometheus }
@@ -975,6 +977,7 @@ rules:
     verbs: [get, list, watch]
   - nonResourceURLs: [/metrics]
     verbs: [get]
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata: { name: prometheus }
@@ -1135,6 +1138,7 @@ spec:
           configMap: { name: prometheus-rules }
         - name: data
           emptyDir: {}
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -1198,6 +1202,7 @@ spec:
       volumes:
         - name: root
           hostPath: { path: / }
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -1359,6 +1364,7 @@ spec:
           configMap: { name: grafana-dashboards, optional: true }   # Grafana can start before the dashboards exist
         - name: storage
           emptyDir: {}
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -1394,6 +1400,7 @@ data:
         editable: false
         jsonData:
           timeInterval: 15s
+---
 apiVersion: v1
 kind: ConfigMap
 metadata: { name: grafana-dashboard-provider, namespace: monitoring }

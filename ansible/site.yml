@@ -1,0 +1,7 @@
+# Fresh laptop -> working platform.   ansible-playbook site.yml -K
+# First time only: log out and back in after the install part (docker group), then run deploy.yml.
+- name: Install tools
+  ansible.builtin.import_playbook: install.yml
+
+- name: Deploy platform
+  ansible.builtin.import_playbook: deploy.yml

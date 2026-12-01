@@ -1,0 +1,37 @@
+# T8.4: remove the platform.
+#   ansible-playbook teardown.yml                        # delete the project namespaces, keep the cluster
+#   ansible-playbook teardown.yml -e full_teardown=true  # delete this project's whole Minikube profile
+- name: Tear down the platform
+  hosts: workstation
+  gather_facts: false
+  environment: "{{ platform_env }}"
+  vars:
+    full_teardown: false
+  tasks:
+    - name: Delete namespaces (keeps the cluster)
+      kubernetes.core.k8s:
+        kind: Namespace
+        name: "{{ item }}"
+        state: absent
+        wait: true
+        wait_timeout: 180
+      loop: ["{{ app_namespace }}", "{{ monitoring_namespace }}"]
+      when: not full_teardown | bool
+
+    - name: Delete cluster-wide permissions created by the monitoring stack
+      kubernetes.core.k8s:
+        api_version: rbac.authorization.k8s.io/v1
+        kind: "{{ item.kind }}"
+        name: "{{ item.name }}"
+        state: absent
+      loop:
+        - {kind: ClusterRoleBinding, name: prometheus}
+        - {kind: ClusterRole, name: prometheus}
+        - {kind: ClusterRoleBinding, name: kube-state-metrics}
+        - {kind: ClusterRole, name: kube-state-metrics}
+      when: not full_teardown | bool
+
+    - name: Delete the whole Minikube profile '{{ minikube_profile }}'
+      ansible.builtin.command: minikube delete
+      when: full_teardown | bool
+      changed_when: true
