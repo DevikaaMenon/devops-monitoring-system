@@ -1,0 +1,6 @@
+# T6.1 (Bhavana): namespace for the monitoring stack.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ monitoring_namespace }}
+  labels: { app.kubernetes.io/part-of: monitoring-platform }

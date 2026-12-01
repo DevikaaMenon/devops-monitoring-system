@@ -1,0 +1,13 @@
+# Applied in this order: namespace and permissions first, exporters before Prometheus,
+# Grafana's secret and settings before Grafana itself.
+monitoring_manifests:
+  - 00-namespace.yaml
+  - 10-prometheus-rbac.yaml
+  - 20-prometheus-config.yaml
+  - 21-prometheus-rules.yaml
+  - 40-node-exporter.yaml
+  - 50-kube-state-metrics.yaml
+  - 30-prometheus.yaml
+  - 59-grafana-secret.yaml
+  - 61-grafana-provisioning.yaml
+  - 60-grafana.yaml

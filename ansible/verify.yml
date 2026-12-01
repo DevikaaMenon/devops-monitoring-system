@@ -1,0 +1,7 @@
+# T8.5 (Bhavana): check the running platform without changing anything.   ansible-playbook verify.yml
+- name: Verify the platform end to end
+  hosts: workstation
+  gather_facts: false
+  environment: "{{ platform_env }}"
+  roles:
+    - verify

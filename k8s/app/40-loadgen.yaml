@@ -1,0 +1,42 @@
+# T5.5 (Bhavana): in-cluster load generator, so the dashboards always have traffic.
+# Same mix as scripts/loadgen.sh. Ansible renders the same file from
+# ansible/roles/app_deploy/templates/40-loadgen.yaml.j2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: demo-app
+  labels: {app.kubernetes.io/name: loadgen}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: loadgen}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: loadgen}
+    spec:
+      containers:
+        - name: loadgen
+          image: curlimages/curl:8.23.0
+          env:
+            - {name: TARGET, value: "http://orders-api.demo-app.svc.cluster.local"}
+            - {name: SLEEP, value: "0.3"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                for p in book laptop phone headphones keyboard; do
+                  curl -s -o /dev/null "$TARGET/api/orders"
+                  curl -s -o /dev/null -X POST -H 'Content-Type: application/json' \
+                       -d "{\"product\":\"$p\",\"quantity\":1}" "$TARGET/api/orders"
+                  i=$((i+1))
+                  [ $((i % 10)) -eq 0 ] && curl -s -o /dev/null "$TARGET/api/slow"
+                  [ $((i % 25)) -eq 0 ] && curl -s -o /dev/null -X POST \
+                       -H 'Content-Type: application/json' -d '{"product":"car"}' "$TARGET/api/orders"
+                  sleep "$SLEEP"
+                done
+              done
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}

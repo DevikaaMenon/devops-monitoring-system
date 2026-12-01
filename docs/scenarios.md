@@ -35,3 +35,15 @@ Checked 2026-11-30 on Devika's laptop: Minikube profile `proj31` (4 CPU / 6 GB),
 | S9 | `kubectl -n demo-app run hey --image=williamyeh/hey --restart=Never -- -z 75s -c 30 http://orders-api/api/orders` | CPU vs limit near 100 % (throttled at 250m); node CPU rises | CPU vs limit: 1 % → **100 %** and 83 % for the two pods; node CPU 7.4 % → 12.4 %; 264 req/s, 19 864 × 200, average 113 ms on the client | ✅ |
 
 **Finding (S9):** the client saw average latency rise from about 10 ms to 113 ms, but the app's own p95 (`orders_api:latency_p95:5m`) did not rise. The histogram only times the Flask handler, not the time a request waits in gunicorn's queue when all 4 threads are busy. CPU throttling is visible in the container metrics, but queueing delay is not. That's worth a line in the limitations, or a fix later (more threads, or measure at the Service/ingress).
+
+## Scaling: S5–S7 (Bhavana, T10.2)
+
+Checked 2026-12-01 on Minikube profile `proj31`, loadgen running, Prometheus scraping every 15 s.
+
+| ID | Command | Expected | Observed | Pass |
+|---|---|---|---|---|
+| S5 | `ansible-playbook deploy.yml --tags app -e app_replicas=5`, then `verify.yml -e app_replicas=5` | 5 pods; Prometheus finds the 3 new pods **without any config change**; traffic spreads over 5 pods | 5/5 Ready 19 s after the command; Prometheus already scraped all 5 by then; `verify`: "app pods seen by Prometheus: 5", `changed=0`; per-pod rate 1.07–1.47 req/s (was about 2.45 with 2 pods) | ✅ |
+| S6 | `ansible-playbook deploy.yml --tags app` (back to `app_replicas: 2`) | 3 pods stop; their series end; targets back to 2 | 2 pods after 12 s; Prometheus target count back to 2 within about 30 s (removed pods are marked stale after a scrape) | ✅ |
+| S7 | `kubectl -n demo-app scale deploy/orders-api --replicas=4`, then `ansible-playbook deploy.yml --tags app` | kubectl creates drift; Ansible puts back the declared 2 | 4/4 after kubectl; Ansible changed only `20-deployment.yaml`; back to 2/2 | ✅ |
+
+**Why S5 matters:** nobody edited `prometheus.yml`. The `kubernetes-pods` job asks the Kubernetes API for pods with the `prometheus.io/scrape` annotation, so new replicas are scraped as soon as they're Running. **Why S7 matters:** the declared state lives in Git (`group_vars`), so a manual change is undone by the next Ansible run.

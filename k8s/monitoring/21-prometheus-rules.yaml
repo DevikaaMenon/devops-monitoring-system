@@ -1,0 +1,45 @@
+# T6.6 (Bhavana): recording rules (used by the dashboards) and alert rules.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: prometheus-rules, namespace: monitoring }
+data:
+  orders-api.yml: |
+    groups:
+      - name: orders-api.recording
+        rules:
+          - record: orders_api:http_requests:rate1m
+            expr: sum(rate(http_requests_total{app="orders-api"}[1m]))
+          # "or vector(0)": with no 5xx at all the numerator is empty; this makes the ratio 0 instead of "No data"
+          - record: orders_api:http_errors:ratio1m
+            expr: |
+              (sum(rate(http_requests_total{app="orders-api",status=~"5.."}[1m])) or vector(0))
+              / sum(rate(http_requests_total{app="orders-api"}[1m]))
+          - record: orders_api:latency_p95:5m
+            expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app="orders-api"}[5m])) by (le))
+      - name: orders-api.alerts
+        rules:
+          - alert: OrdersApiHighErrorRate
+            expr: orders_api:http_errors:ratio1m > 0.05
+            for: 1m
+            labels: { severity: critical }
+            annotations:
+              summary: "orders-api 5xx ratio above 5% ({{ $value | humanizePercentage }})"
+          - alert: OrdersApiDegraded
+            expr: |
+              kube_deployment_status_replicas_available{deployment="orders-api"}
+              < kube_deployment_spec_replicas{deployment="orders-api"}
+            for: 30s
+            labels: { severity: warning }
+            annotations:
+              summary: "orders-api has fewer available replicas than desired"
+          - alert: PodRestarted
+            expr: increase(kube_pod_container_status_restarts_total{namespace="demo-app"}[5m]) > 0
+            labels: { severity: warning }
+            annotations:
+              summary: "Container {{ $labels.container }} in {{ $labels.pod }} restarted"
+          - alert: ScrapeTargetDown
+            expr: up == 0
+            for: 1m
+            labels: { severity: warning }
+            annotations:
+              summary: "{{ $labels.job }} target {{ $labels.instance }} is down"

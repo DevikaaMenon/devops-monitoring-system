@@ -1,0 +1,3 @@
+- name: Restart Grafana
+  ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout restart deployment/grafana
+  changed_when: true

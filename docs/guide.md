@@ -1496,7 +1496,7 @@ Minimal JSON shape for reference:
 |---|---|---|
 | Node CPU % | Gauge | `100 - avg(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100` |
 | Node memory % | Gauge | `100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)` |
-| Root disk % | Gauge | `100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})` |
+| Disk % | Gauge | `max(100 * (1 - node_filesystem_avail_bytes{mountpoint=~"/\|/var",fstype!~"tmpfs\|overlay\|ramfs"} / node_filesystem_size_bytes{mountpoint=~"/\|/var",fstype!~"tmpfs\|overlay\|ramfs"}))` (in Minikube, `/` is an overlay that node-exporter skips; the real disk is `/var`) |
 | Load average | Time series | `node_load1`, `node_load5`, `node_load15` |
 | Network in/out | Time series (bytes/s) | `sum(rate(node_network_receive_bytes_total{device!~"lo\|veth.*"}[1m]))` / `..._transmit_...` |
 | Scrape targets up by job | Table | `sum(up) by (job)` and `count(up) by (job)` |

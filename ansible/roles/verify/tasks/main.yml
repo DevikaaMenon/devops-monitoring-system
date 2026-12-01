@@ -1,0 +1,88 @@
+# T8.5 (Bhavana): end-to-end checks through the same URLs a person would use.
+- name: Get the cluster IP
+  ansible.builtin.command: minikube ip
+  register: verify_minikube_ip
+  changed_when: false
+
+- name: Set base URLs
+  ansible.builtin.set_fact:
+    verify_app_url: "http://{{ verify_minikube_ip.stdout }}:{{ app_nodeport }}"
+    verify_prom_url: "http://{{ verify_minikube_ip.stdout }}:{{ prometheus_nodeport }}"
+    verify_graf_url: "http://{{ verify_minikube_ip.stdout }}:{{ grafana_nodeport }}"
+
+- name: App answers on /health
+  ansible.builtin.uri:
+    url: "{{ verify_app_url }}/health"
+  register: verify_app
+  until: verify_app.status == 200
+  retries: 10
+  delay: 6
+
+- name: Prometheus is ready
+  ansible.builtin.uri:
+    url: "{{ verify_prom_url }}/-/ready"
+  register: verify_prom
+  until: verify_prom.status == 200
+  retries: 10
+  delay: 6
+
+- name: Every Prometheus target is up
+  ansible.builtin.uri:
+    url: "{{ verify_prom_url }}/api/v1/targets?state=active"
+    return_content: true
+  register: verify_targets
+  until: >-
+    verify_targets.json is defined and
+    (verify_targets.json.data.activeTargets | length) > 0 and
+    (verify_targets.json.data.activeTargets | rejectattr('health', 'equalto', 'up') | list | length) == 0
+  retries: 18
+  delay: 10
+
+- name: Prometheus sees exactly app_replicas healthy app pods
+  ansible.builtin.uri:
+    url: "{{ verify_prom_url }}/api/v1/query?query={{ 'count(up{app=\"orders-api\"} == 1)' | urlencode }}"
+    return_content: true
+  register: verify_count
+  until: >-
+    verify_count.json is defined and
+    (verify_count.json.data.result | length) > 0 and
+    (verify_count.json.data.result[0].value[1] | int) == (app_replicas | int)
+  retries: 18
+  delay: 10
+
+- name: Grafana's Prometheus data source is healthy
+  ansible.builtin.uri:
+    url: "{{ verify_graf_url }}/api/datasources/uid/prometheus/health"
+    url_username: "{{ grafana_admin_user }}"
+    url_password: "{{ grafana_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: verify_ds
+  until: verify_ds.json is defined and verify_ds.json.status == 'OK'
+  retries: 12
+  delay: 10
+  no_log: true
+
+- name: Grafana has the 3 provisioned dashboards
+  ansible.builtin.uri:
+    url: "{{ verify_graf_url }}/api/search?type=dash-db"
+    url_username: "{{ grafana_admin_user }}"
+    url_password: "{{ grafana_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: verify_dash
+  until: >-
+    verify_dash.json is defined and
+    (verify_dash.json | map(attribute='uid') | intersect(verify_expected_dashboards) | length) == (verify_expected_dashboards | length)
+  retries: 12
+  delay: 10
+  vars:
+    verify_expected_dashboards: [app-overview, k8s-workloads, node-platform]
+
+- name: Summary
+  ansible.builtin.debug:
+    msg:
+      - "App:        {{ verify_app_url }}"
+      - "Prometheus: {{ verify_prom_url }}/targets"
+      - "Grafana:    {{ verify_graf_url }}  (user {{ grafana_admin_user }}; password in the Vault)"
+      - "Targets up: {{ verify_targets.json.data.activeTargets | length }} · app pods seen by Prometheus: {{ verify_count.json.data.result[0].value[1] }}"

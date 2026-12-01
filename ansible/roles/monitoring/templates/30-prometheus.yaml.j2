@@ -1,0 +1,63 @@
+# T6.3 (Bhavana): Prometheus server, NodePort 30090. Data lives in emptyDir (lost on restart; see Limitations).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: {{ monitoring_namespace }}
+  labels: { app.kubernetes.io/name: prometheus }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: prometheus }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: prometheus }
+      annotations:
+        # changes whenever the config or rules change, so Kubernetes restarts Prometheus with them
+        checksum/config: "{{ (lookup('template', '20-prometheus-config.yaml.j2') ~ lookup('template', '21-prometheus-rules.yaml.j2')) | hash('sha256') }}"
+    spec:
+      serviceAccountName: prometheus
+      containers:
+        - name: prometheus
+          image: {{ prometheus_image }}
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time={{ prometheus_retention }}
+            - --web.enable-lifecycle
+          ports:
+            - { name: web, containerPort: 9090 }
+          readinessProbe:
+            httpGet: { path: /-/ready, port: web }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /-/healthy, port: web }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits:   { cpu: "1",  memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/prometheus }
+            - { name: rules,  mountPath: /etc/prometheus/rules }
+            - { name: data,   mountPath: /prometheus }
+      volumes:
+        - name: config
+          configMap: { name: prometheus-config }
+        - name: rules
+          configMap: { name: prometheus-rules }
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: {{ monitoring_namespace }}
+  labels: { app.kubernetes.io/name: prometheus }
+spec:
+  type: NodePort
+  selector: { app.kubernetes.io/name: prometheus }
+  ports:
+    - { name: web, port: 9090, targetPort: web, nodePort: {{ prometheus_nodeport }} }
