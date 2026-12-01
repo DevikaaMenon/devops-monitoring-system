@@ -16,8 +16,8 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 |---|---|---|
 | 1 | Kickoff done, laptops set up | ⏳ |
 | 2 | App running on Kubernetes | ✅ |
-| 3 | Metrics in Prometheus, dashboards in Grafana | ⬜ |
-| 4 | Everything deploys with one Ansible command | ⬜ |
+| 3 | Metrics in Prometheus, dashboards in Grafana | ✅ |
+| 4 | Everything deploys with one Ansible command | ✅ |
 | 5 | Tests passed, demo rehearsed | ⬜ |
 | 6 | Report, slides and submission | ⬜ |
 
@@ -64,28 +64,28 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 
 ## Bhavana
 
-- [ ] [T1.2](docs/guide.md#t12-interface-contract-docscontractmd) Interface contract (names, ports, metrics) · 3 h · _drafted by Devika, Bhavana finalises it_
-- [ ] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Run Devika's `install.yml` on your laptop · 1 h
-- [ ] [T3.5](docs/guide.md#t35-load-generator) Load generator script · 3 h
-- [ ] [T5.5](docs/guide.md#t55-load-generator-inside-the-cluster) Load generator in the cluster · 2 h
-- [ ] [T6.1](docs/guide.md#t61-monitoring-namespace-and-prometheus-rbac) Prometheus permissions · 2 h
-- [ ] [T6.2](docs/guide.md#t62-prometheus-configuration-scrape-jobs--service-discovery) Prometheus config · 5 h
-- [ ] [T6.3](docs/guide.md#t63-prometheus-deployment-and-service) Deploy Prometheus · 3 h
-- [ ] [T6.4](docs/guide.md#t64-node-exporter-daemonset) node-exporter · 2 h
-- [ ] [T6.6](docs/guide.md#t66-alert-and-recording-rules) Alert rules · 3 h
-- [ ] [T6.7](docs/guide.md#t67-validate-targets-and-key-promql-queries) Check all metrics arrive · 2 h
-- [ ] [T7.5](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Node dashboard · 4 h
-- [ ] [T8.3](docs/guide.md#t83-role-monitoring) Ansible role: deploy monitoring · 6 h
-- [ ] [T8.5](docs/guide.md#t85-verifyyml-and-role-verify-automated-smoke-tests) Ansible role: automatic checks · 3 h
-- [ ] [T9.1](docs/guide.md#phase-9-testing-and-validation) Test plan · 2 h
-- [ ] [T9.4](docs/guide.md#phase-9-testing-and-validation) Test the Ansible automation (TC-14–16) · 2 h
-- [ ] [T10.2](docs/guide.md#t102-scaling-scenarios-imperative-vs-declarative) Scaling demos · 3 h
-- [ ] [T11.1](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Architecture diagrams · 3 h
+- [x] [T1.2](docs/guide.md#t12-interface-contract-docscontractmd) Interface contract (names, ports, metrics) · 3 h · _merged in PR #1; Bhavana owns it from here_
+- [x] [T2.4](docs/guide.md#t24-role-k8s_tools--installyml-rolled-out-to-all-three-laptops) Run Devika's `install.yml` on your laptop · 1 h · _shares Devika's laptop, where `install.yml` was verified_
+- [x] [T3.5](docs/guide.md#t35-load-generator) Load generator script · 3 h
+- [x] [T5.5](docs/guide.md#t55-load-generator-inside-the-cluster) Load generator in the cluster · 2 h
+- [x] [T6.1](docs/guide.md#t61-monitoring-namespace-and-prometheus-rbac) Prometheus permissions · 2 h
+- [x] [T6.2](docs/guide.md#t62-prometheus-configuration-scrape-jobs--service-discovery) Prometheus config · 5 h
+- [x] [T6.3](docs/guide.md#t63-prometheus-deployment-and-service) Deploy Prometheus · 3 h
+- [x] [T6.4](docs/guide.md#t64-node-exporter-daemonset) node-exporter · 2 h
+- [x] [T6.6](docs/guide.md#t66-alert-and-recording-rules) Alert rules · 3 h
+- [x] [T6.7](docs/guide.md#t67-validate-targets-and-key-promql-queries) Check all metrics arrive · 2 h
+- [x] [T7.5](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Node dashboard · 4 h
+- [x] [T8.3](docs/guide.md#t83-role-monitoring) Ansible role: deploy monitoring · 6 h
+- [x] [T8.5](docs/guide.md#t85-verifyyml-and-role-verify-automated-smoke-tests) Ansible role: automatic checks · 3 h
+- [x] [T9.1](docs/guide.md#phase-9-testing-and-validation) Test plan · 2 h
+- [x] [T9.4](docs/guide.md#phase-9-testing-and-validation) Test the Ansible automation (TC-14–16) · 2 h
+- [x] [T10.2](docs/guide.md#t102-scaling-scenarios-imperative-vs-declarative) Scaling demos · 3 h
+- [x] [T11.1](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Architecture diagrams · 3 h
 
 ## Everyone
 
 - [ ] [T1.1](docs/guide.md#t11-kickoff-scope-freeze-and-working-agreement) Kickoff meeting · 2 h
-- [ ] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ✓ · Bhavana ☐_
+- [x] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ✓ · Bhavana ✓_
 - [ ] [T10.4](docs/guide.md#t104-demo-runbook-and-rehearsals) Rehearse the demo twice · 3 h
 - [ ] [T11.2](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your report sections · 6 h
 - [ ] [T11.3](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your slides · 2 h
