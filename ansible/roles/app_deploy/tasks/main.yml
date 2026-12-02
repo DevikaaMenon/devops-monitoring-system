@@ -5,16 +5,16 @@
     source: build
     build:
       path: "{{ project_root }}/app"
-  register: app_build
+  register: app_deploy_build
 
 - name: List images inside minikube
   ansible.builtin.command: minikube image ls
-  register: mk_images
+  register: app_deploy_images
   changed_when: false
 
 - name: Load image into minikube (only if missing or rebuilt)
   ansible.builtin.command: "minikube image load {{ app_image }}:{{ app_version }}"
-  when: app_build.changed or (app_image ~ ':' ~ app_version) not in mk_images.stdout
+  when: app_deploy_build.changed or (app_image ~ ':' ~ app_version) not in app_deploy_images.stdout
   changed_when: true
 
 - name: Ensure rendered manifest directory exists
@@ -28,7 +28,7 @@
     src: "{{ item }}.j2"
     dest: "{{ rendered_dir }}/app/{{ item }}"
     mode: "0644"
-  loop: "{{ app_manifests }}"
+  loop: "{{ app_deploy_manifests }}"
 
 - name: Apply application manifests and wait for readiness
   kubernetes.core.k8s:
@@ -36,4 +36,4 @@
     src: "{{ rendered_dir }}/app/{{ item }}"
     wait: true
     wait_timeout: 180
-  loop: "{{ app_manifests }}"
+  loop: "{{ app_deploy_manifests }}"

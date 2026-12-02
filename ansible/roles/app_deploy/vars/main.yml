@@ -1,5 +1,5 @@
 # Applied in this order: namespace and quota first, so every pod is checked against the quota
-app_manifests:
+app_deploy_manifests:
   - 00-namespace.yaml
   - 05-limits-quota.yaml
   - 10-configmap.yaml

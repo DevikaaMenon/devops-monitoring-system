@@ -33,6 +33,7 @@ spec:
               valueFrom: {secretKeyRef: {name: grafana-admin, key: admin-user}}
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom: {secretKeyRef: {name: grafana-admin, key: admin-password}}
+            - {name: GOMEMLIMIT, value: "640MiB"}   # collect garbage well before the 1Gi limit (it was OOM-killed at 256Mi and 512Mi)
             - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
             - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
             - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: "false"}
@@ -46,7 +47,7 @@ spec:
             periodSeconds: 10
           resources:
             requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 1Gi}
           volumeMounts:
             - {name: datasources, mountPath: /etc/grafana/provisioning/datasources}
             - {name: dashboard-provider, mountPath: /etc/grafana/provisioning/dashboards}

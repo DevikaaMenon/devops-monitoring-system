@@ -18,3 +18,4 @@ The platform meets its goals for a laptop-based project, but it is not a product
 | 10 | **Autoscaling only on CPU, and optional** | HPA conflicts with Ansible's fixed `app_replicas`, so it is off by default | Fix: let the HPA own the replica count and remove `replicas` from the template; scale on request rate with prometheus-adapter |
 | 11 | **No Ingress or TLS** | Access is plain HTTP on NodePorts | Fine on a local machine. Fix: an Ingress controller with cert-manager |
 | 12 | **Version must be bumped in several places** | `APP_VERSION` is in the Dockerfile, ConfigMap, Deployment and `group_vars`; forgetting one can deploy an old image | Documented in the README. Fix: one source of truth (pass the version as a build arg from Ansible) |
+| 13 | **Probe requests count in the error ratio** | A not-ready pod can raise the 5xx ratio above the alert threshold (seen in S3) | Fix: exclude `/health` and `/ready` in the recording rule |

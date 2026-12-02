@@ -36,12 +36,12 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [x] [T5.2](docs/guide.md#t52-namespaces-and-app-configmap) Namespace + ConfigMap · 1 h
 - [x] [T5.3](docs/guide.md#t53-deployment-with-replicas-probes-resources-and-rolling-update) Deployment (2 replicas) · 4 h
 - [x] [T5.4](docs/guide.md#t54-service-and-access-verification) Service · 2 h
-- [ ] [T7.3](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Application dashboard · 5 h
-- [ ] [T8.2](docs/guide.md#t82-role-app_deploy) Ansible role: deploy app · 6 h
-- [ ] [T8.6](docs/guide.md#t86-clean-rebuild-and-idempotency-test-on-a-second-laptop) Rebuild everything from scratch on your laptop · 2 h
-- [ ] [T9.3](docs/guide.md#phase-9-testing-and-validation) Test the monitoring (TC-07–11) · 3 h
-- [ ] [T10.1](docs/guide.md#t101-failure-injection-script-and-scenarios) Failure demos · 3 h
-- [ ] [T11.4](docs/guide.md#phase-11-documentation-diagrams-and-presentation) README · 2 h
+- [x] [T7.3](docs/guide.md#t73--t74--t75-the-three-dashboards-one-per-member) Application dashboard · 5 h
+- [x] [T8.2](docs/guide.md#t82-role-app_deploy) Ansible role: deploy app · 6 h
+- [x] [T8.6](docs/guide.md#t86-clean-rebuild-and-idempotency-test-on-a-second-laptop) Rebuild everything from scratch on your laptop · 2 h
+- [x] [T9.3](docs/guide.md#phase-9-testing-and-validation) Test the monitoring (TC-07–11) · 3 h
+- [x] [T10.1](docs/guide.md#t101-failure-injection-script-and-scenarios) Failure demos · 3 h
+- [x] [T11.4](docs/guide.md#phase-11-documentation-diagrams-and-presentation) README · 2 h
 - [x] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
 
 ## Devika
@@ -87,9 +87,9 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [ ] [T1.1](docs/guide.md#t11-kickoff-scope-freeze-and-working-agreement) Kickoff meeting · 2 h
 - [x] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ✓ · Bhavana ✓_
 - [ ] [T10.4](docs/guide.md#t104-demo-runbook-and-rehearsals) Rehearse the demo twice · 3 h
-- [ ] [T11.2](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your report sections · 6 h
-- [ ] [T11.3](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your slides · 2 h
-- [ ] [T11.5](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your screenshots · 1 h
+- [ ] [T11.2](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your report sections · 6 h · _Divyanth ✓_
+- [ ] [T11.3](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your slides · 2 h · _Divyanth ✓ ([slides](docs/slides/divyanth.pdf))_
+- [ ] [T11.5](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your screenshots · 1 h · _Divyanth ✓_
 
 ## Other docs
 
