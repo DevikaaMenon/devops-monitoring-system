@@ -4,7 +4,7 @@ A web app running on Kubernetes, monitored with Prometheus and Grafana, set up a
 
 **Team:** Divyanth (app) · Devika (automation) · Bhavana (monitoring)
 
-**Status:** the app, its Docker image and its Kubernetes files are done. Monitoring and the full Ansible deploy are in progress (see [PLAN.md](PLAN.md)).
+**Status:** app, monitoring and the one-command Ansible deploy are done and tested ([docs/test-results.md](docs/test-results.md)). Left: rehearsal, final report and slides (see [PLAN.md](PLAN.md)).
 
 ## Start here
 
@@ -17,13 +17,13 @@ A web app running on Kubernetes, monitored with Prometheus and Grafana, set up a
    ```
 3. Read [CONTRIBUTING.md](CONTRIBUTING.md) (one page) before your first pull request.
 
-## Run it (after week 4)
+## Run it
 
 ```bash
-./scripts/bootstrap.sh                          # once: installs Ansible
+./scripts/bootstrap.sh                          # once: installs Ansible and asks for the Vault password
 cd ansible
 ansible-playbook install.yml -K                 # once: Docker, kubectl, Minikube (log out and in afterwards)
-ansible-playbook deploy.yml --ask-vault-pass    # deploys everything and checks it
+ansible-playbook deploy.yml    # deploys everything and checks it
 ```
 
 Then open `http://$(minikube ip):30030` for Grafana, `:30090` for Prometheus and `:30080` for the app.
@@ -31,10 +31,10 @@ Then open `http://$(minikube ip):30030` for Grafana, `:30090` for Prometheus and
 Other commands:
 
 ```bash
-ansible-playbook deploy.yml --ask-vault-pass --tags app -e app_replicas=5   # scale the app
-ansible-playbook verify.yml --ask-vault-pass                                # check everything works
-ansible-playbook teardown.yml --ask-vault-pass                              # delete the namespaces, keep the cluster
-ansible-playbook teardown.yml --ask-vault-pass -e full_teardown=true        # delete the whole cluster
+ansible-playbook deploy.yml --tags app -e app_replicas=5   # scale the app
+ansible-playbook verify.yml                                # check everything works
+ansible-playbook teardown.yml                              # delete the namespaces, keep the cluster
+ansible-playbook teardown.yml -e full_teardown=true        # delete the whole cluster
 ```
 
 ## Run only the app
@@ -123,6 +123,7 @@ If `minikube ip` isn't reachable from your browser, run `minikube service <name>
 | `415 Unsupported Media Type` | Add `-H 'Content-Type: application/json'` to the curl |
 | `permission denied ... docker.sock` | Log out and back in after `install.yml` (docker group), or run `newgrp docker` |
 | Minikube won't start (not enough CPU/memory) | On 8–14 GB laptops use 2 CPUs / 4096 MB: `-e minikube_cpus=2 -e minikube_memory_mb=4096` |
+| Grafana keeps restarting (`OOMKilled`) | Its memory limit must be 1Gi with `GOMEMLIMIT` set (`k8s/monitoring/60-grafana.yaml`); 512Mi is not enough for 13.2.6 |
 | Grafana panel shows "No data" | Check the loadgen is running: `kubectl -n demo-app get pods -l app.kubernetes.io/name=loadgen`. Try *Last 5 minutes* |
 
 ## Folders

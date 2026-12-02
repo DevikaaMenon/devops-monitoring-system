@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Divyanth's slides</title><style>
+@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Ubuntu,Arial,sans-serif;color:#1c2733}
+section{width:1280px;height:720px;padding:56px 72px;page-break-after:always;overflow:hidden;position:relative}section:last-child{page-break-after:auto}
+h1{font-size:40px;margin:0 0 28px;color:#0b4f6c}li,p{font-size:25px;line-height:1.42;margin:0 0 12px}ul{padding-left:28px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:23px}td,th{text-align:left;padding:13px 14px;border-bottom:1px solid #cfd8dc;vertical-align:top}th{color:#0b4f6c}
+.c{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}img{width:100%;border-radius:6px}code{font-size:.9em;background:#eef2f4;padding:1px 5px;border-radius:3px}
+footer{position:absolute;bottom:24px;left:72px;font-size:16px;color:#607d8b}</style></head><body>
+<section><h1>The app: a small service built to be observed</h1><ul>
+<li><b>orders-api</b>: Flask + gunicorn, with business, health and failure endpoints</li>
+<li>Six Prometheus metrics: counters, gauges and a latency histogram</li>
+<li>One worker per container, so each pod has a single metrics registry. We scale with replicas.</li>
+<li>Failure endpoints (<code>break-liveness</code>, <code>toggle-ready</code>, <code>error-rate</code>) make the demo repeatable</li>
+<li>6 unit tests, all passing</li></ul><footer>Divyanth · T3.1–T3.4</footer></section>
+<section><h1>From code to a running pod</h1><ul>
+<li><b>Image:</b> <code>python:3.12-slim</code>, non-root user, 188 MB, pinned tag (never <code>latest</code>)</li>
+<li><b>Deployment:</b> 2 replicas, CPU and memory limits</li>
+<li><b>Liveness</b> restarts a broken container; <b>readiness</b> takes a pod out of traffic</li>
+<li><b>Rolling update:</b> <code>maxUnavailable: 0</code> + <code>preStop</code> pause. Before the pause 8 of 659 requests failed; after it, 0 of 955</li>
+<li><b>Ansible role app_deploy:</b> builds, loads, renders, applies. Second run <code>changed=0</code></li></ul><footer>Divyanth · T4, T5, T8.2</footer></section>
+<section><h1>Application dashboard: what users experience</h1><div class="c" style="grid-template-columns:1fr 1.05fr"><ul>
+<li>RED method: <b>R</b>ate, <b>E</b>rrors, <b>D</b>uration</li>
+<li>Four headline stats answer “is it OK?”</li>
+<li>Same recording rule as the alert, so they can't disagree</li>
+<li>Provisioned from Git; came back by itself after we deleted the Grafana pod</li></ul>
+<img src="../screenshots/TC-10-app-overview.png" alt="Application overview dashboard" style="max-height:540px;object-fit:cover;object-position:top"></div><footer>Divyanth · T7.3</footer></section>
+<section><h1>Four failures, four different reactions</h1><table>
+<tr><th>Failure</th><th>Who reacts</th><th>What happened</th><th>Time</th></tr>
+<tr><td>S1 Pod deleted</td><td>ReplicaSet</td><td>New pod; Prometheus found it by itself</td><td>11–13 s</td></tr>
+<tr><td>S2 Liveness fails</td><td>kubelet</td><td>Container restarted; <code>PodRestarted</code> fired</td><td>16 s (alert 36 s)</td></tr>
+<tr><td>S3 Readiness fails</td><td>Endpoints controller</td><td>Traffic moved to the other pod; no restart</td><td>11–12 s</td></tr>
+<tr><td><b>S4 Half of orders fail</b></td><td><b>Nobody in Kubernetes</b></td><td><b>Pods stayed Ready; only our alert fired</b></td><td><b>alert 99 s</b></td></tr></table>
+<p style="margin-top:28px">Self-healing fixes crashes. It does not see a running app doing the wrong thing.</p><footer>Divyanth · T10.1</footer></section>
+<section><h1>What testing found, and what's left</h1><div class="c"><div><ul>
+<li>Clean rebuild: <b>6 min 26 s</b>, one command</li>
+<li><b>Grafana ran out of memory</b> when a browser opened it; API checks never saw it. Fixed and load-tested</li>
+<li>Probe 503s count as errors (found in S3): still open</li>
+<li><b>Limits:</b> one node, no persistent storage, alerts not delivered, no TLS</li></ul></div>
+<img src="../screenshots/TC-12-S4-during.png" alt="Error ratio 22.9% during S4" style="max-height:540px;object-fit:cover;object-position:top"></div><footer>Divyanth · T8.6, T9.3 · image: S4, error ratio 22.9 % while all pods are Ready</footer></section>
+</body></html>

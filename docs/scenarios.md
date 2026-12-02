@@ -13,16 +13,18 @@ Run with `./scripts/chaos.sh <scenario>`. Expected behaviour comes from [guide.m
 
 S4 is the point of the project: Kubernetes thinks everything is fine while users get errors. Only the app metrics show it.
 
-## Monitoring side (to fill in once Prometheus and Grafana are deployed)
+## Monitoring side (checked 2026-12-02, Divyanth's laptop, Minikube profile `proj31`, 2 CPU / 4 GB)
+
+Prometheus sampled about every 5 s during each scenario (scrape interval 15 s), 2 replicas, loadgen on. Times are from the moment the command was run.
 
 | ID | Expected on dashboards / Prometheus | Observed | Time | Pass |
 |---|---|---|---|---|
-| S1 | *Healthy app targets* 2 → 1 → 2; *Desired vs available* dips; new `pod` line in *Request rate by pod*; `OrdersApiDegraded` may go Pending | | | |
-| S2 | *Container restarts* +1; `PodRestarted` Firing | | | |
-| S3 | That pod's line in *Request rate by pod* drops to ~0; the other pod takes all traffic | | | |
-| S4 | *Error ratio* ~25 %; 500s in *Requests by status code*; `OrdersApiHighErrorRate` Pending → Firing after 1 min; back to 0 after `heal` | | | |
+| S1 | *Healthy app targets* 2 → 1 → 2; *Desired vs available* dips; new `pod` line in *Request rate by pod*; `OrdersApiDegraded` may go Pending | Available 2 → 1 → 2; new pod's line appeared. *Healthy targets* showed 2 → **3** → 2, not a dip: the old pod keeps answering scrapes while it shuts down (`preStop` pause). `OrdersApiDegraded` Pending, never Firing | Ready again in ~11 s; metric back to 2 available at ~21 s | ✅ (with the difference noted) |
+| S2 | *Container restarts* +1; `PodRestarted` Firing | Restarts 0 → 1; `PodRestarted` **Firing**; healthy targets briefly 1; `ScrapeTargetDown` Pending only | Restart visible at ~31 s, alert at ~36 s | ✅ |
+| S3 | That pod's line in *Request rate by pod* drops to ~0; the other pod takes all traffic | 1.64 → 0.40 req/s (the rest is probes), other pod 2.0 → 3.6 req/s; no restart; `OrdersApiDegraded` Firing; all alerts clear after restore | Out of service ~11 s; alert Firing at ~58 s; back ~5 s after restore | ✅ |
+| S4 | *Error ratio* ~25 %; 500s in *Requests by status code*; `OrdersApiHighErrorRate` Pending → Firing after 1 min; back to 0 after `heal` | Error ratio ~20–23 %; pods stayed 2/2 Ready, 0 restarts; Pending → **Firing** → resolved; ratio 0 after `heal` | Pending ~41 s, Firing ~99 s; resolved ~52 s after heal, ratio 0 at ~63 s | ✅ |
 
-Screenshots (before / during / after): `docs/screenshots/TC-12-S1-*.png` … `TC-12-S4-*.png`.
+**Finding (S3):** `/ready` answering 503 is counted in `http_requests_total`, so a pod that is merely not ready raised the 5xx ratio to 5.1 % and put `OrdersApiHighErrorRate` in Pending, although no user saw an error. Fix for a later version: exclude `/health` and `/ready` in the recording rule (owner: Bhavana).
 
 ## Resource governance: S8–S9 (Devika, T10.3)
 

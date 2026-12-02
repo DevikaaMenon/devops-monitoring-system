@@ -25,7 +25,14 @@ Measured on 2026-11-29 on Minikube (Kubernetes v1.37.0, 2 CPU / 4 GB):
 | S3 | `chaos.sh unready` ×2 | Pod Running but 0/1, out of endpoints, no restart | Endpoints 2 → 1 IP; no restart; restored by second run | **12 s** out, **3 s** back | ✅ |
 | S4 | `chaos.sh error-spike 0.5` | Kubernetes does nothing; errors only in monitoring | Both pods stayed 1/1 Ready; 17 of 40 POSTs returned 500; after `heal`, 10/10 returned 201 | immediate | ✅ |
 
-Monitoring-side observations and before/during/after Grafana screenshots are added once the full stack runs (`docs/scenarios.md`, TC-11, TC-12).
+Monitoring side, measured on 2026-12-02 with the full stack (details: `docs/scenarios.md`; screenshots: `docs/screenshots/TC-11-*`, `TC-12-*`):
+
+| ID | What Prometheus and Grafana showed | Time from command |
+|---|---|---|
+| S1 | Available replicas 2 → 1 → 2; new pod discovered automatically; `OrdersApiDegraded` Pending only | back to 2 at ~21 s |
+| S2 | Restarts +1; `PodRestarted` Firing | ~36 s |
+| S3 | Traffic moved to the other pod; `OrdersApiDegraded` Firing | ~58 s |
+| S4 | Error ratio 20–23 %; `OrdersApiHighErrorRate` Pending, then Firing; resolved after `heal` | Pending ~41 s, Firing ~99 s, resolved ~52 s after heal |
 
 ## 10.3 Analysis
 
@@ -35,10 +42,11 @@ Monitoring-side observations and before/during/after Grafana screenshots are add
 
 **S3: readiness failure.** `/ready` returned 503. After 2 failures (about 10 s), the pod was marked not ready and taken out of the Service endpoints, so all traffic went to the other pod. It was **not** restarted, because liveness still passed. Readiness is for "alive but shouldn't get traffic right now" (warming up, overloaded, dependency down). Restoring readiness put it back within one probe period (3 s).
 
-**S4: application errors.** This is the key result of the project. With half of all new orders failing, both pods stayed `Running` and `1/1 Ready`, no restarts happened and the Service kept sending them traffic. From Kubernetes' point of view, everything was healthy. The failure is visible **only** through application metrics. We measured 17 of 40 POSTs (43 %) returning 500. With the load generator's mix (about half GETs), the error ratio should be about 25 % of all requests, well above the 5 % threshold of `OrdersApiHighErrorRate`, which should go Pending and then Firing after 1 minute. *(Dashboard and alert timings to be confirmed once the monitoring stack is deployed.)* Without application-level monitoring, users would find this outage before the operators did.
+**S4: application errors.** This is the key result of the project. With half of all new orders failing, both pods stayed `Running` and `1/1 Ready`, no restarts happened and the Service kept sending them traffic. From Kubernetes' point of view, everything was healthy. The failure is visible **only** through application metrics. We measured 17 of 40 POSTs (43 %) returning 500. With the load generator's mix (about half GETs), the error ratio was expected to be about 25 % of all requests. We measured 20–23 % (probe requests dilute it), well above the 5 % threshold of `OrdersApiHighErrorRate`, which went Pending after ~41 s and Firing after ~99 s, and resolved ~52 s after `heal`. Without application-level monitoring, users would find this outage before the operators did.
 
 ## 10.4 Lessons
 
 1. Self-healing covers **crashes and hangs** (S1, S2) and **temporary unavailability** (S3) automatically and within seconds. Monitoring of these events is for awareness and trend-spotting (for example, a pod restarting every hour).
 2. Self-healing does **not** cover a process that is running but doing the wrong thing (S4). That needs application metrics and alerts on them.
-3. Probe settings are a trade-off. Shorter periods mean faster recovery, but also a higher risk of killing a pod that is only briefly slow. We kept liveness slower than readiness on purpose.
+3. **Probe traffic counts as traffic.** In S3 the 503 answers to the readiness probe pushed the 5xx ratio to 5.1 % and `OrdersApiHighErrorRate` went Pending, although no user saw an error. The rule should exclude `/health` and `/ready`.
+4. Probe settings are a trade-off. Shorter periods mean faster recovery, but also a higher risk of killing a pod that is only briefly slow. We kept liveness slower than readiness on purpose.
