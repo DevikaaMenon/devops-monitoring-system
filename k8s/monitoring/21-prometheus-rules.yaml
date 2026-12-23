@@ -9,11 +9,13 @@ data:
         rules:
           - record: orders_api:http_requests:rate1m
             expr: sum(rate(http_requests_total{app="orders-api"}[1m]))
-          # "or vector(0)": with no 5xx at all the numerator is empty; this makes the ratio 0 instead of "No data"
+          # "or vector(0)": with no 5xx at all the numerator is empty; this makes the ratio 0 instead of "No data".
+          # Probes (/health, /ready) are left out: a pod that is only unready answers /ready with 503,
+          # which no user sees (finding S3 in docs/scenarios.md).
           - record: orders_api:http_errors:ratio1m
             expr: |
-              (sum(rate(http_requests_total{app="orders-api",status=~"5.."}[1m])) or vector(0))
-              / sum(rate(http_requests_total{app="orders-api"}[1m]))
+              (sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready",status=~"5.."}[1m])) or vector(0))
+              / sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1m]))
           - record: orders_api:latency_p95:5m
             expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app="orders-api"}[5m])) by (le))
       - name: orders-api.alerts

@@ -21,6 +21,18 @@
     wait_timeout: 300
   loop: "{{ monitoring_manifests }}"
   no_log: "{{ 'secret' in item }}"
+  register: monitoring_apply
+
+# Grafana reads its admin login only at start-up, so a changed Vault password needs a restart.
+- name: Restart Grafana if its admin login changed
+  ansible.builtin.debug:
+    msg: "Grafana admin Secret changed; Grafana will be restarted."
+  changed_when: true
+  when: >-
+    monitoring_apply.results
+    | selectattr('item', 'equalto', '59-grafana-secret.yaml')
+    | selectattr('changed') | list | length > 0
+  notify: Restart Grafana
 
 # The shell module copies the dashboard JSON byte for byte; templating it through
 # Ansible would turn the JSON text into a dictionary.
@@ -35,3 +47,12 @@
   register: monitoring_dashboards_cm
   changed_when: "'unchanged' not in monitoring_dashboards_cm.stdout"
   notify: Restart Grafana
+
+# Restart Grafana now (if needed) rather than at the end of the play, so the
+# verify role checks the Grafana that will keep running.
+- name: Apply pending Grafana restart
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Grafana to be rolled out
+  ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout status deployment/grafana --timeout=180s
+  changed_when: false

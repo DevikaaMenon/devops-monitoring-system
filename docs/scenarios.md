@@ -24,7 +24,7 @@ Prometheus sampled about every 5 s during each scenario (scrape interval 15 s), 
 | S3 | That pod's line in *Request rate by pod* drops to ~0; the other pod takes all traffic | 1.64 → 0.40 req/s (the rest is probes), other pod 2.0 → 3.6 req/s; no restart; `OrdersApiDegraded` Firing; all alerts clear after restore | Out of service ~11 s; alert Firing at ~58 s; back ~5 s after restore | ✅ |
 | S4 | *Error ratio* ~25 %; 500s in *Requests by status code*; `OrdersApiHighErrorRate` Pending → Firing after 1 min; back to 0 after `heal` | Error ratio ~20–23 %; pods stayed 2/2 Ready, 0 restarts; Pending → **Firing** → resolved; ratio 0 after `heal` | Pending ~41 s, Firing ~99 s; resolved ~52 s after heal, ratio 0 at ~63 s | ✅ |
 
-**Finding (S3):** `/ready` answering 503 is counted in `http_requests_total`, so a pod that is merely not ready raised the 5xx ratio to 5.1 % and put `OrdersApiHighErrorRate` in Pending, although no user saw an error. Fix for a later version: exclude `/health` and `/ready` in the recording rule (owner: Bhavana).
+**Finding (S3):** `/ready` answering 503 is counted in `http_requests_total`, so a pod that is merely not ready raised the 5xx ratio to 5.1 % and put `OrdersApiHighErrorRate` in Pending, although no user saw an error. **Fixed in 1.1.0:** `orders_api:http_errors:ratio1m` now leaves out `/health` and `/ready`.
 
 ## Resource governance: S8–S9 (Devika, T10.3)
 
