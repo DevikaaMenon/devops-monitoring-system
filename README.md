@@ -4,7 +4,7 @@ A web app running on Kubernetes, monitored with Prometheus and Grafana, set up a
 
 **Team:** Divyanth (app) · Devika (automation) · Bhavana (monitoring)
 
-**Status:** app, monitoring and the one-command Ansible deploy are done and tested ([docs/test-results.md](docs/test-results.md)). Left: rehearsal, final report and slides (see [PLAN.md](PLAN.md)).
+**Status:** app, monitoring and the one-command Ansible deploy are done and tested ([docs/test-results.md](docs/test-results.md)). Left: demo rehearsal (see [PLAN.md](PLAN.md)).
 
 ## Start here
 
@@ -150,5 +150,5 @@ k8s/monitoring/       Prometheus, Grafana, exporters
 grafana/dashboards/   one dashboard JSON per member
 ansible/              playbooks and roles
 scripts/              check-env, chaos and helper scripts
-docs/                 plan, guide, contract, tests, demo, report
+docs/                 plan, guide, contract, tests, demo
 ```

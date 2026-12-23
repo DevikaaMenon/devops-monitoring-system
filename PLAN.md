@@ -19,7 +19,7 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 | 3 | Metrics in Prometheus, dashboards in Grafana | ✅ |
 | 4 | Everything deploys with one Ansible command | ✅ |
 | 5 | Tests passed, demo rehearsed | ⬜ |
-| 6 | Report, slides and submission | ⬜ |
+| 6 | Submission | ⬜ |
 
 ⬜ not started · ⏳ in progress · ✅ done
 
@@ -41,7 +41,7 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [x] [T8.6](docs/guide.md#t86-clean-rebuild-and-idempotency-test-on-a-second-laptop) Rebuild everything from scratch on your laptop · 2 h
 - [x] [T9.3](docs/guide.md#phase-9-testing-and-validation) Test the monitoring (TC-07–11) · 3 h
 - [x] [T10.1](docs/guide.md#t101-failure-injection-script-and-scenarios) Failure demos · 3 h
-- [x] [T11.4](docs/guide.md#phase-11-documentation-diagrams-and-presentation) README · 2 h
+- [x] [T11.4](docs/guide.md#phase-11-documentation-and-diagrams) README · 2 h
 - [x] [T5.7](docs/guide.md#t57-optional-horizontal-pod-autoscaler) Autoscaler (optional) · 2 h
 
 ## Devika
@@ -80,16 +80,14 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [x] [T9.1](docs/guide.md#phase-9-testing-and-validation) Test plan · 2 h
 - [x] [T9.4](docs/guide.md#phase-9-testing-and-validation) Test the Ansible automation (TC-14–16) · 2 h
 - [x] [T10.2](docs/guide.md#t102-scaling-scenarios-imperative-vs-declarative) Scaling demos · 3 h
-- [x] [T11.1](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Architecture diagrams · 3 h
+- [x] [T11.1](docs/guide.md#phase-11-documentation-and-diagrams) Architecture diagrams · 3 h
 
 ## Everyone
 
 - [ ] [T1.1](docs/guide.md#t11-kickoff-scope-freeze-and-working-agreement) Kickoff meeting · 2 h
 - [x] [T1.4](docs/guide.md#t14-laptop-readiness-check) Run `scripts/check-env.sh` · 1 h · _Devika ✓ · Divyanth ✓ · Bhavana ✓_
 - [ ] [T10.4](docs/guide.md#t104-demo-runbook-and-rehearsals) Rehearse the demo twice · 3 h
-- [ ] [T11.2](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your report sections · 6 h · _Divyanth ✓_
-- [ ] [T11.3](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your slides · 2 h · _Divyanth ✓ ([slides](docs/slides/divyanth.pdf))_
-- [ ] [T11.5](docs/guide.md#phase-11-documentation-diagrams-and-presentation) Your screenshots · 1 h · _Divyanth ✓_
+- [ ] [T11.5](docs/guide.md#phase-11-documentation-and-diagrams) Your screenshots · 1 h · _Divyanth ✓_
 
 ## Other docs
 
@@ -98,4 +96,3 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [docs/CONTRACT.md](docs/CONTRACT.md): names, ports and metrics everyone must use
 - [docs/testing.md](docs/testing.md): the test cases
 - [docs/demo.md](docs/demo.md): the demo script
-- [docs/final-report.md](docs/final-report.md): report checklist and when we're done

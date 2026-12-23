@@ -504,7 +504,7 @@ Everything else (Docker, kubectl, Minikube, the cluster, the app, monitoring) is
   | `POST /admin/toggle-ready` | Readiness fails → pod **removed from Service endpoints**, but not restarted | `kubectl get endpoints`, traffic-by-pod panel drops to 0 for that pod |
   | `POST /admin/error-rate {"rate":0.5}` | No reaction, because Kubernetes can't see app-level errors. **Only monitoring catches this.** | Error-rate panel and the `HighErrorRate` alert |
 
-  The last row is the strongest argument for application metrics. Use it in the presentation.
+  The last row is the strongest argument for application metrics. Use it in the demo.
 - **Verify (locally):**
   ```bash
   curl -s -X POST localhost:8000/admin/break-liveness; curl -s -o /dev/null -w '%{http_code}\n' localhost:8000/health   # 500
@@ -1973,12 +1973,10 @@ kubectl -n demo-app get pods -l app.kubernetes.io/name=orders-api -o wide
 Use [demo.md](demo.md) as the runbook, then rehearse twice with a stopwatch. Record one full run with OBS Studio (free) as a **backup video** in case the live demo fails.
 
 
-## Phase 11: Documentation, Diagrams and Presentation
+## Phase 11: Documentation and Diagrams
 
 | Task | Owner | Effort | Output |
 |---|---|---|---|
 | **T11.1** Architecture diagrams: high-level, component, sequence (request → metric → dashboard), Ansible flow. Use draw.io (free) or Mermaid; export PNG + source | Bhavana | 3 h | `docs/diagrams/*.drawio` + `.png` |
-| **T11.2** Report sections (see [final-report.md](final-report.md)) | All | 6 h each | `docs/report/*.md` → PDF |
-| **T11.3** Slides (≈ 15 slides, 5 per member, each presenting their own component + one shared slide) | All | 2 h each | `docs/presentation.pdf` |
 | **T11.4** README: quick start, commands, URLs, troubleshooting | Devika | 2 h | `README.md` |
 | **T11.5** Evidence collection: rename screenshots to task/test IDs; fill the evidence column of TEST_REPORT | Each for their own tasks | 1 h each | `docs/screenshots/` |

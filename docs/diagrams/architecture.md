@@ -1,6 +1,6 @@
 # Architecture Diagrams (T11.1)
 
-GitHub draws these automatically. For the report or slides, paste a diagram into [mermaid.live](https://mermaid.live) and export it as PNG or SVG.
+GitHub draws these automatically. To get an image, paste a diagram into [mermaid.live](https://mermaid.live) and export it as PNG or SVG.
 
 ## 1. High-level view
 

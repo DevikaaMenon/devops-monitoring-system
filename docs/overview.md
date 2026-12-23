@@ -74,7 +74,7 @@ k8s/monitoring/       Prometheus, Grafana, exporters           (Bhavana, Devika)
 grafana/dashboards/   dashboard files, one each                (all)
 ansible/              playbooks and roles                      (Devika + one role each)
 scripts/              helper scripts
-docs/                 these docs, screenshots, report
+docs/                 these docs and screenshots
 ```
 
 ## Ports
