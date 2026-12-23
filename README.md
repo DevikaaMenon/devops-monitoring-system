@@ -26,7 +26,20 @@ ansible-playbook install.yml -K                 # once: Docker, kubectl, Minikub
 ansible-playbook deploy.yml    # deploys everything and checks it
 ```
 
-Then open `http://$(minikube ip):30030` for Grafana, `:30090` for Prometheus and `:30080` for the app.
+Then open **`http://$(minikube ip):30080` in a browser for the Orders Console**, `:30030` for Grafana and `:30090` for Prometheus.
+
+## The Orders Console
+
+Opening the app in a browser shows a web console (since 1.1). `curl` and scripts still get the JSON from `GET /`.
+
+- **Live health:** requests/s, error ratio, p95 latency, available replicas, restarts and orders per minute, read from Prometheus through the app (`GET /api/insights`).
+- **Charts:** traffic, error ratio with the 5 % alert line, and traffic per pod, with hover values and a table view.
+- **Alerts:** what Prometheus has pending or firing.
+- **Store:** place orders (or 20 at once) and see which pod stored each one.
+- **Load balancing:** samples `GET /` about 3 times a second and shows how the Service spreads requests across pods.
+- **Failure lab:** error spike (applied to every pod), take a pod out of service for 30 s to 2 min, break liveness. Each card says what to watch.
+
+The console needs nothing from the internet, so it works offline. Running `python app.py` locally shows everything except the live metrics.
 
 Other commands:
 
@@ -54,16 +67,16 @@ python app.py                # http://localhost:8000
 **In Docker:**
 
 ```bash
-docker build -t orders-api:1.0.0 app/
-docker run -d --name orders-test -p 8000:8000 orders-api:1.0.0
-curl -s localhost:8000/ | jq          # {"pod":"local","service":"orders-api","version":"1.0.0"}
+docker build -t orders-api:1.1.2 app/
+docker run -d --name orders-test -p 8000:8000 orders-api:1.1.2
+curl -s localhost:8000/ | jq          # {"pod":"local","service":"orders-api","version":"1.1.2"}
 docker rm -f orders-test
 ```
 
 **On Minikube by hand** (what Ansible's `app_deploy` role does for you):
 
 ```bash
-minikube image load orders-api:1.0.0
+minikube image load orders-api:1.1.2
 kubectl apply -f k8s/app/
 kubectl -n demo-app rollout status deploy/orders-api
 curl -s http://$(minikube ip):30080/ | jq
@@ -81,9 +94,11 @@ curl -s http://$(minikube ip):30080/ | jq
 | `GET /api/slow` | Waits 0.3–2 s (for latency graphs) |
 | `GET /health`, `GET /ready` | Liveness and readiness probes |
 | `POST /admin/break-liveness` | Makes `/health` fail, so Kubernetes restarts the container |
-| `POST /admin/toggle-ready` | Turns readiness off/on, so the pod leaves/rejoins the Service |
+| `POST /admin/toggle-ready` | Turns readiness off/on, so the pod leaves/rejoins the Service. `{"seconds": 60}` turns it back on by itself |
 | `POST /admin/error-rate` | `{"rate": 0.5}` makes half of new orders fail with 500 |
 | `GET /metrics` | Prometheus metrics |
+| `GET /api/stats` | Orders, readiness and error rate of the pod that answered |
+| `GET /api/insights?minutes=15` | Live numbers and charts from Prometheus (fixed queries, used by the console) |
 
 The admin endpoints have no authentication. They are for the demo only.
 
@@ -105,7 +120,7 @@ Results are in [docs/scenarios.md](docs/scenarios.md). The full demo script is [
 
 | What | URL |
 |---|---|
-| App | `http://$(minikube ip):30080` |
+| App and Orders Console | `http://$(minikube ip):30080` |
 | Prometheus | `http://$(minikube ip):30090` |
 | Grafana | `http://$(minikube ip):30030` (user `admin`, password in the Ansible Vault) |
 
@@ -115,7 +130,7 @@ If `minikube ip` isn't reachable from your browser, run `minikube service <name>
 
 | Problem | Fix |
 |---|---|
-| Pods stuck in `ErrImagePull` / `ImagePullBackOff` | The image isn't inside Minikube: `minikube image load orders-api:1.0.0`, check with `minikube image ls \| grep orders` |
+| Pods stuck in `ErrImagePull` / `ImagePullBackOff` | The image isn't inside Minikube: `minikube image load orders-api:1.1.2`, check with `minikube image ls \| grep orders` |
 | `CrashLoopBackOff` | `kubectl -n demo-app logs <pod> --previous` |
 | Pod `0/1` READY forever | Readiness is failing: `kubectl -n demo-app describe pod <pod>`, look at Events. If you ran `chaos.sh unready`, run it again |
 | `OOMKilled` | Raise the memory limit in the Deployment to 192Mi |

@@ -10,7 +10,7 @@ These are the names, ports and metrics that more than one person's work depends 
 |---|---|
 | Name | `orders-api` |
 | Port | `8000` |
-| Image | `orders-api:1.0.0`. Bump the version on every code change. Never use `latest`. |
+| Image | `orders-api:1.1.2`. Bump the version on every code change. Never use `latest`. |
 | Namespace | `demo-app` (the monitoring stack goes in `monitoring`) |
 | Label | `app.kubernetes.io/name: orders-api` |
 | Annotations (so Prometheus finds it) | `prometheus.io/scrape: "true"`, `prometheus.io/port: "8000"`, `prometheus.io/path: "/metrics"` |
@@ -30,6 +30,10 @@ These are the names, ports and metrics that more than one person's work depends 
 | `POST /admin/toggle-ready` | Turns readiness on/off |
 | `POST /admin/error-rate` | `{"rate": 0.5}` makes 50% of new orders fail |
 | `GET /metrics` | Metrics for Prometheus |
+| `GET /api/stats` | State of the pod that answered (added in 1.1) |
+| `GET /api/insights` | Fixed Prometheus queries for the web console (added in 1.1; needs `PROMETHEUS_URL`) |
+
+`GET /` returns the JSON above to any client that doesn't prefer HTML; browsers get the web console (since 1.1).
 
 ## App metrics
 

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders Console · orders-api</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23338ced'/%3E%3Cpath d='M9 12h14l-1.6 10H10.6z' fill='white'/%3E%3Cpath d='M12.5 12a3.5 3.5 0 0 1 7 0' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+  /* ---------- tokens (dark is the default; light follows the OS) ---------- */
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --border: #303030;
+    --grid: #303030;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --accent-ink: #ffffff;
+    --good: #0aac23;
+    --warning: #fbb315;
+    --serious: #f18a59;
+    --critical: #dc3c3d;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --page: #f6f6f4;
+      --surface-1: #ffffff;
+      --surface-2: #f3f3f1;
+      --border: #e4e4e0;
+      --grid: #e7e7e7;
+      --text-primary: #191919;
+      --text-secondary: #666666;
+      --accent: #257de0;
+      --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+      --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  .muted { color: var(--text-secondary); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px 64px; }
+
+  /* ---------- header ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: saturate(140%) blur(10px);
+    background: color-mix(in srgb, var(--page) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; letter-spacing: -.01em; }
+  .brand svg { width: 28px; height: 28px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-1); color: var(--text-secondary); font-size: 12px; white-space: nowrap;
+  }
+  .pill b { color: var(--text-primary); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); flex: none; }
+  .dot.good { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+  .dot.warning { background: var(--warning); }
+  .dot.critical { background: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 25%, transparent); }
+  .spacer { flex: 1; }
+  nav.links { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.links a {
+    padding: 6px 12px; border-radius: 8px; color: var(--text-primary); border: 1px solid var(--border);
+    background: var(--surface-1); font-size: 13px;
+  }
+  nav.links a:hover { text-decoration: none; border-color: var(--accent); }
+
+  /* ---------- layout ---------- */
+  .hero { padding: 28px 0 8px; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; font-weight: 650; }
+  .hero p { margin: 4px 0 0; color: var(--text-secondary); max-width: 720px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+  .seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+  section { margin-top: 20px; }
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .two { grid-template-columns: 1fr 1fr; }
+  .orders { grid-template-columns: 5fr 7fr; }
+  .chaos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .chaos { grid-template-columns: 1fr; } }
+  @media (max-width: 820px)  { .two, .orders { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card h2 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -.005em; }
+  .card .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+  .card-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; }
+  .section-title { display: flex; align-items: baseline; gap: 10px; margin: 32px 0 10px; }
+  .section-title h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); font-weight: 600; }
+  .section-title .rule { flex: 1; height: 1px; background: var(--border); }
+
+  /* ---------- KPI tiles ---------- */
+  .kpi { padding: 16px 18px; }
+  .kpi .label { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+  .kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi .value small { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+  .kpi .foot { font-size: 12px; color: var(--text-secondary); margin-top: 4px; display: flex; align-items: center; gap: 6px; min-height: 18px; }
+  .status { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12px; }
+  .status.good { color: var(--good); } .status.warning { color: var(--warning); } .status.critical { color: var(--critical); }
+
+  /* ---------- charts ---------- */
+  .chart { position: relative; height: 200px; }
+  .chart.tall { height: 240px; }
+  .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart .axis text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .threshold { stroke: var(--critical); stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart .threshold-label { fill: var(--critical); font-size: 11px; }
+  .chart .end-label { fill: var(--text-primary); font-size: 11px; }
+  .chart .crosshair { stroke: var(--text-secondary); stroke-width: 1; }
+  .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-secondary); font-size: 13px; text-align: center; padding: 20px; }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 5; min-width: 140px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: none;
+  }
+  .tooltip .t { color: var(--text-secondary); margin-bottom: 4px; }
+  .tooltip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .tooltip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  details.table-view { margin-top: 10px; font-size: 12px; }
+  details.table-view summary { cursor: pointer; color: var(--text-secondary); }
+
+  /* ---------- order form ---------- */
+  .products { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .product {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 12px 6px 10px;
+    cursor: pointer; text-align: center; color: var(--text-primary); transition: border-color .15s, transform .15s;
+  }
+  .product:hover { transform: translateY(-1px); }
+  .product .ico { font-size: 24px; line-height: 1; }
+  .product .nm { font-size: 12px; margin-top: 6px; text-transform: capitalize; }
+  .product[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); }
+  .row-flex { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+  .stepper button { width: 36px; height: 38px; border: 0; background: transparent; color: var(--text-primary); cursor: pointer; font-size: 18px; }
+  .stepper button:hover { background: var(--border); }
+  .stepper output { min-width: 34px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-primary); cursor: pointer; font-weight: 600; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--text-secondary); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.danger { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 45%, var(--border)); }
+  .btn.danger:hover { background: color-mix(in srgb, var(--critical) 12%, var(--surface-2)); }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  .result { margin-top: 14px; font-size: 13px; min-height: 40px; border-radius: 10px; padding: 10px 12px; background: var(--surface-2); color: var(--text-secondary); }
+  .result.ok { color: var(--text-primary); border-left: 3px solid var(--good); }
+  .result.err { color: var(--text-primary); border-left: 3px solid var(--critical); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 0 8px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; }
+  .scroll { max-height: 312px; overflow: auto; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+
+  /* ---------- load balancing ---------- */
+  .lb-bars { display: grid; gap: 10px; margin-top: 4px; }
+  .lb-bar { display: grid; grid-template-columns: minmax(120px, 260px) 1fr 64px; gap: 12px; align-items: center; font-size: 12.5px; }
+  .lb-bar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .lb-track { height: 10px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .lb-fill { height: 100%; border-radius: 4px; transition: width .3s ease; }
+  .lb-strip { display: flex; gap: 3px; margin-top: 16px; flex-wrap: wrap; min-height: 14px; }
+  .lb-strip i { width: 10px; height: 14px; border-radius: 3px; display: block; }
+
+  /* ---------- chaos ---------- */
+  .chaos .card { display: flex; flex-direction: column; }
+  .chaos .card p { color: var(--text-secondary); font-size: 13px; margin: 6px 0 12px; }
+  .chaos .watch { font-size: 12px; color: var(--text-secondary); border-top: 1px dashed var(--border); padding-top: 10px; margin-top: auto; }
+  .chaos .watch b { color: var(--text-primary); font-weight: 600; }
+  .chaos .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--critical); }
+  select { font: inherit; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); padding: 0 10px; }
+  .log { font-size: 12.5px; max-height: 220px; overflow: auto; }
+  .log div { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .log div:last-child { border-bottom: 0; }
+  .alerts { display: grid; gap: 8px; }
+  .alert { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+  .alert .sev { margin-left: auto; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
+
+  .banner {
+    margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: 13px;
+    border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    background: color-mix(in srgb, var(--warning) 9%, var(--surface-1));
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: 380px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.35); font-size: 13px; transform: translateY(20px); opacity: 0;
+    transition: all .25s ease; pointer-events: none;
+  }
+  .toast.show { transform: none; opacity: 1; }
+  footer { margin-top: 40px; color: var(--text-secondary); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (forced-colors: active) { .lb-fill, .swatch, .lb-strip i { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M9 12h14l-1.6 10H10.6z" fill="#fff"/><path d="M12.5 12a3.5 3.5 0 0 1 7 0" stroke="#fff" stroke-width="2" fill="none"/></svg>
+      Orders Console
+    </div>
+    <span class="pill" title="Image version of the pod that served this page">version <b id="h-version">…</b></span>
+    <span class="pill" title="Readiness of the pod that answered the last status check"><span class="dot" id="h-dot"></span><span id="h-status">connecting…</span></span>
+    <div class="spacer"></div>
+    <nav class="links" aria-label="Monitoring tools">
+      <a id="l-grafana" target="_blank" rel="noopener">Grafana ↗</a>
+      <a id="l-prom" target="_blank" rel="noopener">Prometheus ↗</a>
+      <a href="/metrics" target="_blank" rel="noopener">/metrics</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>orders-api on Kubernetes</h1>
+      <p>Place orders, watch which pod serves them, and break things on purpose. The numbers come straight from Prometheus, the same source Grafana uses.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Time range">
+      <button data-min="5">5 min</button>
+      <button data-min="15" aria-pressed="true">15 min</button>
+      <button data-min="60">1 h</button>
+    </div>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- KPIs -->
+  <section class="grid kpis" aria-label="Key metrics">
+    <div class="card kpi"><div class="label">Requests / s</div><div class="value" id="k-rps">–</div><div class="foot" id="k-rps-f">all pods, 1 min avg</div></div>
+    <div class="card kpi"><div class="label">Error ratio (5xx)</div><div class="value" id="k-err">–</div><div class="foot" id="k-err-f">alert at 5 %</div></div>
+    <div class="card kpi"><div class="label">p95 latency</div><div class="value" id="k-p95">–</div><div class="foot">5 min window</div></div>
+    <div class="card kpi"><div class="label">Replicas available</div><div class="value" id="k-rep">–</div><div class="foot" id="k-rep-f">desired by the Deployment</div></div>
+    <div class="card kpi"><div class="label">Container restarts</div><div class="value" id="k-rst">–</div><div class="foot">last 15 min</div></div>
+    <div class="card kpi"><div class="label">Orders / min</div><div class="value" id="k-ord">–</div><div class="foot" id="k-ord-f">all pods</div></div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><div><h2>Traffic</h2><p class="sub">Requests per second across all pods, including probes</p></div></div>
+      <div class="chart" id="c-rps"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Error ratio</h2><p class="sub">Share of user requests answered with 5xx (probes excluded)</p></div></div>
+      <div class="chart" id="c-err"></div>
+    </div>
+  </section>
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><div><h2>Traffic by pod</h2><p class="sub">The Service spreads requests across ready pods. Probes are left out.</p></div></div>
+      <div class="chart tall" id="c-pod"></div>
+      <div class="legend" id="c-pod-legend"></div>
+      <details class="table-view"><summary>Show as table</summary><div id="c-pod-table"></div></details>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Alerts</h2><p class="sub">Rules evaluated by Prometheus every 15 s</p></div><a id="l-alerts" target="_blank" rel="noopener" class="muted" style="font-size:12px">open ↗</a></div>
+      <div class="alerts" id="alerts"><div class="muted">Waiting for Prometheus…</div></div>
+    </div>
+  </section>
+
+  <!-- Store -->
+  <div class="section-title"><h3>Store</h3><div class="rule"></div></div>
+  <section class="grid orders">
+    <div class="card">
+      <div class="card-head"><div><h2>Place an order</h2><p class="sub">Sent through the Service to whichever pod is ready</p></div></div>
+      <div class="products" id="products" role="group" aria-label="Product"></div>
+      <div class="row-flex">
+        <div class="stepper" aria-label="Quantity">
+          <button type="button" id="q-dec" aria-label="Fewer">−</button>
+          <output id="q-val">1</output>
+          <button type="button" id="q-inc" aria-label="More">+</button>
+        </div>
+        <button class="btn primary" id="order-btn">Place order</button>
+        <button class="btn" id="burst-btn" title="Send 20 random orders">Send 20</button>
+      </div>
+      <div class="result" id="order-result">Pick a product and place an order.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Recent orders</h2><p class="sub" id="orders-sub">Each pod keeps its own in-memory store</p></div>
+        <button class="btn" id="orders-refresh" style="height:32px">Refresh</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th class="num">#</th><th>Product</th><th class="num">Qty</th><th>Stored by pod</th></tr></thead>
+          <tbody id="orders-body"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Load balancing -->
+  <div class="section-title"><h3>Load balancing</h3><div class="rule"></div></div>
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Who answered?</h2><p class="sub">This page asks <span class="mono">GET /</span> about 3 times a second and counts which pod replies</p></div>
+      <div style="display:flex; gap:8px">
+        <button class="btn" id="lb-toggle" aria-pressed="false">Start</button>
+        <button class="btn" id="lb-reset">Reset</button>
+      </div>
+    </div>
+    <div class="lb-bars" id="lb-bars"><div class="muted">Press Start to sample responses.</div></div>
+    <div class="lb-strip" id="lb-strip" aria-label="Last responses, newest on the right"></div>
+  </section>
+
+  <!-- Chaos -->
+  <div class="section-title"><h3>Failure lab</h3><div class="rule"></div></div>
+  <section class="grid chaos">
+    <div class="card">
+      <h2>Error spike</h2>
+      <p>New orders fail with HTTP 500 at this rate. Kubernetes sees healthy pods, so only the metrics show the problem.</p>
+      <div class="actions">
+        <input type="range" id="err-range" min="0" max="100" step="5" value="50" aria-label="Error rate">
+        <output id="err-out" class="mono" style="min-width:42px;text-align:right">50 %</output>
+      </div>
+      <div class="actions">
+        <button class="btn danger" id="err-apply">Apply to all pods</button>
+        <button class="btn" id="err-heal">Heal</button>
+      </div>
+      <div class="watch">Watch: <b>Error ratio</b> climbs; <b>OrdersApiHighErrorRate</b> goes Pending, then Firing after 1 min.</div>
+    </div>
+    <div class="card">
+      <h2>Take a pod out of service</h2>
+      <p>Readiness fails on one pod. It keeps running, but the Service stops sending it traffic. It comes back by itself.</p>
+      <div class="actions">
+        <select id="unready-sec" aria-label="Duration">
+          <option value="30">for 30 s</option>
+          <option value="60" selected>for 60 s</option>
+          <option value="120">for 2 min</option>
+        </select>
+        <button class="btn danger" id="unready-btn">Make one pod unready</button>
+      </div>
+      <div class="watch">Watch: <b>Traffic by pod</b> drops to zero for that pod; <b>Replicas available</b> drops; no restart.</div>
+    </div>
+    <div class="card">
+      <h2>Break liveness</h2>
+      <p>One pod's <span class="mono">/health</span> starts failing. After 3 failed probes the kubelet restarts the container.</p>
+      <div class="actions">
+        <button class="btn danger" id="live-btn">Break one pod</button>
+      </div>
+      <div class="watch">Watch: <b>Container restarts</b> goes up after about 15 s; <b>PodRestarted</b> fires.</div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Activity</h2><p class="sub">What this page did, and which pod answered</p></div></div>
+    <div class="log" id="log"><div><span class="muted">—</span><span class="muted">No actions yet.</span></div></div>
+  </section>
+
+  <footer>
+    <span>Served by <span class="mono" id="f-pod">…</span></span>
+    <span>Up <span id="f-uptime">…</span></span>
+    <span>Data refreshes every 5 s</span>
+    <span>API: <span class="mono">GET /api/orders · POST /api/orders · GET /api/stats · GET /api/insights</span></span>
+  </footer>
+</main>
+
+<div class="tooltip" id="tooltip" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const PRODUCTS = [["book", "📘"], ["laptop", "💻"], ["phone", "📱"], ["headphones", "🎧"], ["keyboard", "⌨️"]];
+  let minutes = 15;
+  let lastInsights = null;
+
+  // ---------- helpers ----------
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      cache: "no-store",
+      ...opts,
+      headers: { Accept: "application/json", ...(opts.body ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) },
+    });
+    let body = null;
+    try { body = await res.json(); } catch { /* not JSON */ }
+    return { ok: res.ok, status: res.status, body };
+  }
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "style") n.style.cssText = v; else if (k === "class") n.className = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return n;
+  };
+  const fmtNum = (v, d = 2) => v == null ? "–" : (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(d));
+  const fmtPct = (v) => v == null ? "–" : (v * 100 < 10 ? (v * 100).toFixed(1) : (v * 100).toFixed(0));
+  const fmtTime = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const fmtClock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const fmtDur = (s) => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3500);
+  }
+  function log(msg) {
+    const box = $("log");
+    if (box.dataset.empty !== "no") { box.textContent = ""; box.dataset.empty = "no"; }
+    box.prepend(el("div", {}, el("span", { class: "muted mono" }, fmtClock(Date.now())), el("span", {}, msg)));
+  }
+
+  // ---------- pod colors: stable by first appearance, fixed slot order, never re-used ----------
+  const podSlots = new Map();
+  // orders-api-6cf4644bb8-xrzn5 -> xrzn5 (the part that differs between pods)
+  const shortPod = (p) => p && p.startsWith("orders-api-") ? p.split("-").pop() : p;
+  function podColor(pod) {
+    if (!podSlots.has(pod)) podSlots.set(pod, podSlots.size);
+    const i = podSlots.get(pod);
+    return i < 8 ? css(`--s${i + 1}`) : css("--text-secondary");    // 9th+ pod folds to neutral
+  }
+
+  // ---------- links to the other tools (NodePorts on the same host) ----------
+  const host = location.hostname;
+  const proto = location.protocol;
+  $("l-grafana").href = `${proto}//${host}:30030/d/app-overview`;
+  $("l-prom").href = `${proto}//${host}:30090/targets`;
+  $("l-alerts").href = `${proto}//${host}:30090/alerts`;
+
+  // ---------- header / pod status ----------
+  async function refreshStats() {
+    try {
+      const { body } = await api("/api/stats");
+      $("h-version").textContent = body.version;
+      $("f-pod").textContent = body.pod;
+      $("f-uptime").textContent = fmtDur(body.uptime_seconds);
+      const dot = $("h-dot");
+      dot.className = "dot " + (body.ready && body.healthy ? "good" : "warning");
+      $("h-status").textContent = `${shortPod(body.pod)} · ${body.ready ? "ready" : "not ready"}`;
+    } catch {
+      $("h-dot").className = "dot critical"; $("h-status").textContent = "unreachable";
+    }
+  }
+
+  // ---------- charts (SVG, one y-axis, hover crosshair) ----------
+  const tip = $("tooltip");
+  // y-axis: a "nice" step (1, 2, 2.5, 5 × 10^n) and as many ticks (2–5) as the data needs
+  function niceScale(v) {
+    if (!(v > 0)) return { max: 1, step: 0.25 };
+    const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= raw);
+    return { max: step * Math.max(2, Math.ceil(v / step - 1e-9)), step };
+  }
+  function lineChart(host, series, opt) {
+    host.textContent = "";
+    const pts = series.flatMap((s) => s.points);
+    if (!pts.length) { host.append(el("div", { class: "empty" }, opt.empty || "No data yet")); return; }
+    const W = host.clientWidth, H = host.clientHeight;
+    const m = { l: 44, r: opt.endLabels ? 74 : 12, t: 10, b: 22 };
+    const t0 = Math.min(...pts.map((p) => p[0])), t1 = Math.max(...pts.map((p) => p[0]));
+    const { max: ymax, step: ystep } = niceScale(Math.max(opt.minMax || 0, ...pts.map((p) => p[1])) * 1.05);
+    const x = (t) => m.l + (t1 === t0 ? 0 : (t - t0) / (t1 - t0)) * (W - m.l - m.r);
+    const y = (v) => m.t + (1 - v / ymax) * (H - m.t - m.b);
+    const NS = "http://www.w3.org/2000/svg";
+    const s = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.label });
+    const axis = s("g", { class: "axis" });
+    for (let i = 0; i <= Math.round(ymax / ystep); i++) {
+      const v = ystep * i, yy = y(v);
+      axis.append(s("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: yy, y2: yy }));
+      const tx = s("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end" }); tx.textContent = opt.fmtAxis(v); axis.append(tx);
+    }
+    const nT = Math.max(2, Math.min(6, Math.floor((W - m.l - m.r) / 90)));
+    for (let i = 0; i <= nT; i++) {
+      const t = t0 + ((t1 - t0) / nT) * i;
+      const tx = s("text", { x: x(t), y: H - 4, "text-anchor": i === 0 ? "start" : i === nT ? "end" : "middle" });
+      tx.textContent = fmtTime(t); axis.append(tx);
+    }
+    svg.append(axis);
+    if (opt.threshold != null && opt.threshold <= ymax) {
+      const ty = y(opt.threshold);
+      svg.append(s("line", { class: "threshold", x1: m.l, x2: W - m.r, y1: ty, y2: ty }));
+      const tl = s("text", { class: "threshold-label", x: W - m.r, y: ty - 5, "text-anchor": "end" }); tl.textContent = opt.thresholdLabel; svg.append(tl);
+    }
+    const endLabels = [];
+    for (const ser of series) {
+      if (!ser.points.length) continue;
+      const d = ser.points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+      if (opt.area) {
+        const a = `${d}L${x(ser.points.at(-1)[0]).toFixed(1)},${y(0)}L${x(ser.points[0][0]).toFixed(1)},${y(0)}Z`;
+        svg.append(s("path", { d: a, fill: ser.color, "fill-opacity": 0.14 }));
+      }
+      svg.append(s("path", { d, fill: "none", stroke: ser.color, "stroke-width": ser.muted ? 1.5 : 2, "stroke-opacity": ser.muted ? 0.45 : 1, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      if (opt.endLabels && !ser.muted) endLabels.push({ y: y(ser.points.at(-1)[1]), name: ser.name, color: ser.color });
+    }
+    // direct labels at line ends, nudged apart so they never overlap
+    endLabels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < endLabels.length; i++) if (endLabels[i].y - endLabels[i - 1].y < 13) endLabels[i].y = endLabels[i - 1].y + 13;
+    for (const lb of endLabels) {
+      const tx = s("text", { class: "end-label", x: W - m.r + 8, y: lb.y + 4 }); tx.textContent = lb.name; svg.append(tx);
+    }
+    // hover layer
+    const cross = s("line", { class: "crosshair", y1: m.t, y2: H - m.b, visibility: "hidden" });
+    const dots = series.map((ser) => s("circle", { r: 4.5, fill: ser.color, stroke: css("--surface-1"), "stroke-width": 2, visibility: "hidden" }));
+    svg.append(cross, ...dots);
+    const hit = s("rect", { x: m.l, y: 0, width: Math.max(0, W - m.l - m.r), height: H, fill: "transparent" });
+    svg.append(hit);
+    const times = [...new Set(pts.map((p) => p[0]))].sort((a, b) => a - b);
+    hit.addEventListener("pointermove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = ev.clientX - r.left;
+      let best = times[0];
+      for (const t of times) if (Math.abs(x(t) - px) < Math.abs(x(best) - px)) best = t;
+      cross.setAttribute("x1", x(best)); cross.setAttribute("x2", x(best)); cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.append(el("div", { class: "t" }, new Date(best * 1000).toLocaleTimeString()));
+      series.forEach((ser, i) => {
+        const p = ser.points.find((q) => q[0] === best);
+        if (!p) { dots[i].setAttribute("visibility", "hidden"); return; }
+        dots[i].setAttribute("cx", x(p[0])); dots[i].setAttribute("cy", y(p[1])); dots[i].setAttribute("visibility", "visible");
+        tip.append(el("div", { class: "row" },
+          el("span", {}, el("i", { class: "swatch", style: `background:${ser.color}` }), ser.name),
+          el("b", {}, opt.fmtValue(p[1]))));
+      });
+      tip.style.display = "block";
+      const hr = host.getBoundingClientRect();
+      let left = hr.left + window.scrollX + x(best) + 14;
+      if (left + tip.offsetWidth > window.scrollX + document.documentElement.clientWidth - 8) left = hr.left + window.scrollX + x(best) - tip.offsetWidth - 14;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${hr.top + window.scrollY + 8}px`;
+    });
+    hit.addEventListener("pointerleave", () => {
+      tip.style.display = "none"; cross.setAttribute("visibility", "hidden");
+      dots.forEach((d) => d.setAttribute("visibility", "hidden"));
+    });
+    host.append(svg);
+  }
+
+  // ---------- monitoring ----------
+  function setKpi(id, text, unit) {
+    const n = $(id); n.textContent = text;
+    if (unit) n.append(el("small", {}, unit));
+  }
+  function statusChip(level, text) {
+    const icon = level === "good" ? "✓" : level === "warning" ? "!" : "✕";
+    return el("span", { class: `status ${level}` }, `${icon} ${text}`);
+  }
+  async function refreshInsights() {
+    let r;
+    try { r = await api(`/api/insights?minutes=${minutes}`); } catch { r = { body: { available: false, reason: "app unreachable" } }; }
+    const b = r.body || { available: false, reason: `HTTP ${r.status}` };
+    lastInsights = b;
+    const banner = $("banner");
+    if (!b.available) {
+      banner.hidden = false;
+      banner.textContent = `Live metrics are unavailable (${b.reason}). Orders and the failure lab still work.`;
+      const ab = $("alerts"); ab.textContent = "";
+      ab.append(el("div", { class: "muted" }, "Alerts need Prometheus."));
+      renderCharts();
+      return;
+    }
+    banner.hidden = true;
+    const n = b.now;
+    setKpi("k-rps", fmtNum(n.request_rate), "req/s");
+    setKpi("k-err", fmtPct(n.error_ratio), "%");
+    const ef = $("k-err-f"); ef.textContent = "";
+    const er = n.error_ratio ?? 0;
+    ef.append(er >= 0.05 ? statusChip("critical", "above alert threshold") : er >= 0.01 ? statusChip("warning", "elevated") : statusChip("good", "healthy"));
+    setKpi("k-p95", n.latency_p95 == null ? "–" : (n.latency_p95 * 1000).toFixed(0), "ms");
+    const avail = n.replicas_available ?? 0, want = n.replicas_desired ?? 0;
+    setKpi("k-rep", `${fmtNum(avail, 0)} / ${fmtNum(want, 0)}`);
+    const rf = $("k-rep-f"); rf.textContent = "";
+    rf.append(want && avail >= want ? statusChip("good", "all available") : statusChip("warning", "degraded"));
+    setKpi("k-rst", n.restarts_15m == null ? "0" : Math.round(n.restarts_15m).toString());
+    setKpi("k-ord", n.orders_rate == null ? "–" : fmtNum(n.orders_rate * 60, 0), "/min");
+
+    // alerts
+    const box = $("alerts"); box.textContent = "";
+    if (!b.alerts.length) box.append(el("div", { class: "alert" }, statusChip("good", "No alerts pending or firing")));
+    for (const a of b.alerts) {
+      const lvl = a.state === "firing" ? "critical" : "warning";
+      box.append(el("div", { class: "alert" }, statusChip(lvl, a.state === "firing" ? "Firing" : "Pending"), el("span", { class: "mono" }, a.name), el("span", { class: "sev" }, a.severity)));
+    }
+    renderCharts();
+  }
+  function renderCharts() {
+    const b = lastInsights;
+    const empty = b && !b.available ? "Prometheus isn't reachable from this pod" : "Waiting for data…";
+    const one = (k) => (b && b.available && b.series[k][0]) ? b.series[k][0].points : [];
+    lineChart($("c-rps"), [{ name: "req/s", color: css("--s1"), points: one("request_rate") }],
+      { label: "Requests per second", area: true, empty, fmtAxis: (v) => fmtNum(v, 1), fmtValue: (v) => `${fmtNum(v)} req/s` });
+    lineChart($("c-err"), [{ name: "5xx ratio", color: css("--s1"), points: one("error_ratio") }],
+      { label: "Error ratio", area: true, empty, minMax: 0.06, threshold: 0.05, thresholdLabel: "alert 5 %",
+        fmtAxis: (v) => `${+(v * 100).toFixed(1)}%`, fmtValue: (v) => `${fmtPct(v)} %` });
+    const raw = (b && b.available ? b.series.pod_rate : []).filter((s) => s.labels.pod && s.points.length);
+    // A pod is live if it has a sample within ~1 min of the newest one; older series are pods
+    // that a rollout or a restart replaced. They stay visible but grey, without a name label.
+    const tLast = Math.max(0, ...raw.map((s) => s.points.at(-1)[0]));
+    const pods = raw
+      .map((s) => ({ name: shortPod(s.labels.pod), full: s.labels.pod, points: s.points, muted: s.points.at(-1)[0] < tLast - 60 }))
+      .sort((a, c) => (a.muted - c.muted) || a.full.localeCompare(c.full));
+    pods.forEach((p) => { p.color = p.muted ? css("--text-secondary") : podColor(p.full); });
+    pods.reverse();   // draw replaced pods first, so live lines sit on top
+    lineChart($("c-pod"), pods, { label: "Requests per second by pod", endLabels: true, empty,
+      fmtAxis: (v) => fmtNum(v, 1), fmtValue: (v) => `${fmtNum(v)} req/s` });
+    const lg = $("c-pod-legend"); lg.textContent = "";
+    const live = pods.filter((p) => !p.muted).reverse(), gone = pods.filter((p) => p.muted);
+    if (live.length > 1 || gone.length) for (const p of live) lg.append(el("span", {}, el("i", { class: "swatch", style: `background:${p.color}` }), p.full));
+    if (gone.length) lg.append(el("span", {}, el("i", { class: "swatch", style: `background:${css("--text-secondary")};opacity:.5` }), `Replaced pods (${gone.length})`));
+    const tb = $("c-pod-table"); tb.textContent = "";
+    if (pods.length) {
+      const t = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Pod"), el("th", { class: "num" }, "Latest req/s"), el("th", { class: "num" }, "Avg req/s"))));
+      const body = el("tbody");
+      for (const p of [...pods].reverse()) {
+        const avg = p.points.reduce((a, q) => a + q[1], 0) / (p.points.length || 1);
+        body.append(el("tr", {}, el("td", { class: "mono" }, p.muted ? `${p.full} (replaced)` : p.full), el("td", { class: "num" }, fmtNum(p.points.at(-1)?.[1])), el("td", { class: "num" }, fmtNum(avg))));
+      }
+      t.append(body); tb.append(t);
+    }
+  }
+
+  // ---------- orders ----------
+  let product = "book", qty = 1;
+  const pgrid = $("products");
+  for (const [name, icon] of PRODUCTS) {
+    const b = el("button", { class: "product", type: "button", "aria-pressed": String(name === product), "data-p": name },
+      el("div", { class: "ico", "aria-hidden": "true" }, icon), el("div", { class: "nm" }, name));
+    b.addEventListener("click", () => {
+      product = name;
+      pgrid.querySelectorAll(".product").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === name)));
+    });
+    pgrid.append(b);
+  }
+  const setQty = (v) => { qty = Math.max(1, Math.min(99, v)); $("q-val").textContent = qty; };
+  $("q-dec").onclick = () => setQty(qty - 1);
+  $("q-inc").onclick = () => setQty(qty + 1);
+
+  async function placeOrder(p, q) {
+    return api("/api/orders", { method: "POST", body: JSON.stringify({ product: p, quantity: q }) });
+  }
+  $("order-btn").onclick = async () => {
+    const btn = $("order-btn"); btn.disabled = true;
+    const box = $("order-result");
+    try {
+      const r = await placeOrder(product, qty);
+      if (r.ok) {
+        box.className = "result ok"; box.textContent = "";
+        box.append("Order ", el("b", {}, `#${r.body.id}`), ` · ${r.body.quantity} × ${r.body.product} · stored by `, el("span", { class: "mono" }, r.body.served_by));
+        log(`Order #${r.body.id} (${r.body.quantity} × ${r.body.product}) → ${r.body.served_by}`);
+      } else {
+        box.className = "result err";
+        box.textContent = `HTTP ${r.status}: ${(r.body && r.body.error) || "request failed"}`;
+        log(`Order failed with HTTP ${r.status}${r.body && r.body.error ? ` (${r.body.error})` : ""}`);
+      }
+    } catch (e) {
+      box.className = "result err"; box.textContent = `Network error: ${e.message}`;
+    } finally { btn.disabled = false; refreshOrders(); }
+  };
+  $("burst-btn").onclick = async () => {
+    const btn = $("burst-btn"); btn.disabled = true;
+    const res = await Promise.all(Array.from({ length: 20 }, () => {
+      const p = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)][0];
+      return placeOrder(p, 1 + Math.floor(Math.random() * 3)).catch(() => ({ ok: false, status: 0 }));
+    }));
+    const ok = res.filter((r) => r.ok);
+    const pods = new Set(ok.map((r) => r.body.served_by));
+    const box = $("order-result");
+    box.className = ok.length === res.length ? "result ok" : "result err";
+    box.textContent = `${ok.length} of 20 orders created across ${pods.size} pod${pods.size === 1 ? "" : "s"}` + (ok.length < 20 ? `; ${20 - ok.length} failed` : "");
+    log(box.textContent);
+    btn.disabled = false; refreshOrders();
+  };
+  async function refreshOrders() {
+    try {
+      const { body } = await api("/api/orders");
+      const tb = $("orders-body"); tb.textContent = "";
+      const pod = body.orders.length ? body.orders[0].served_by : null;
+      $("orders-sub").textContent = `${body.count} order${body.count === 1 ? "" : "s"} held by the pod that answered${pod ? ` (${shortPod(pod)})` : ""}. Each pod keeps its own in-memory store.`;
+      if (!body.orders.length) { tb.append(el("tr", {}, el("td", { colspan: 4, class: "muted" }, "No orders on this pod yet."))); return; }
+      for (const o of [...body.orders].reverse()) {
+        const icon = (PRODUCTS.find((p) => p[0] === o.product) || ["", "📦"])[1];
+        tb.append(el("tr", {},
+          el("td", { class: "num muted" }, o.id),
+          el("td", {}, el("span", { class: "tag" }, el("span", { "aria-hidden": "true" }, icon), o.product)),
+          el("td", { class: "num" }, o.quantity),
+          el("td", {}, el("span", { class: "tag mono" }, el("i", { class: "swatch", style: `background:${podColor(o.served_by)}` }), shortPod(o.served_by)))));
+      }
+    } catch { /* next tick */ }
+  }
+  $("orders-refresh").onclick = refreshOrders;
+
+  // ---------- load balancing probe ----------
+  const lbCounts = new Map(); const lbRecent = [];
+  let lbTimer = null;
+  function renderLb() {
+    const bars = $("lb-bars"); bars.textContent = "";
+    const total = [...lbCounts.values()].reduce((a, b) => a + b, 0);
+    if (!total) { bars.append(el("div", { class: "muted" }, "Press Start to sample responses.")); }
+    for (const [pod, n] of [...lbCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const pct = (n / total) * 100;
+      bars.append(el("div", { class: "lb-bar" },
+        el("span", { class: "name mono" }, el("i", { class: "swatch", style: `background:${podColor(pod)}` }), pod),
+        el("div", { class: "lb-track" }, el("div", { class: "lb-fill", style: `width:${pct}%;background:${podColor(pod)}` })),
+        el("span", { class: "num", style: "text-align:right;font-variant-numeric:tabular-nums" }, `${n} · ${pct.toFixed(0)}%`)));
+    }
+    const strip = $("lb-strip"); strip.textContent = "";
+    for (const pod of lbRecent) strip.append(el("i", { style: `background:${podColor(pod)}`, title: pod }));
+  }
+  async function lbTick() {
+    try {
+      const { body } = await api("/");
+      lbCounts.set(body.pod, (lbCounts.get(body.pod) || 0) + 1);
+      lbRecent.push(body.pod); if (lbRecent.length > 60) lbRecent.shift();
+      renderLb();
+    } catch { /* ignore */ }
+  }
+  $("lb-toggle").onclick = () => {
+    const b = $("lb-toggle");
+    if (lbTimer) { clearInterval(lbTimer); lbTimer = null; b.textContent = "Start"; b.setAttribute("aria-pressed", "false"); }
+    else { lbTimer = setInterval(lbTick, 330); lbTick(); b.textContent = "Stop"; b.setAttribute("aria-pressed", "true"); }
+  };
+  $("lb-reset").onclick = () => { lbCounts.clear(); lbRecent.length = 0; renderLb(); };
+
+  // ---------- failure lab ----------
+  // Admin calls go through the Service, so each lands on one pod. To reach every pod we
+  // repeat the call until all pods Prometheus knows about have answered (or we give up).
+  function knownPods() {
+    const s = new Set();
+    if (lastInsights && lastInsights.available) for (const p of lastInsights.series.pod_rate) if (p.labels.pod && p.points.at(-1)) s.add(p.labels.pod);
+    for (const p of lbCounts.keys()) s.add(p);
+    return s;
+  }
+  async function toAllPods(path, payload) {
+    const want = Math.max(1, Math.round(lastInsights?.now?.replicas_available || knownPods().size || 1));
+    const reached = new Set();
+    for (let i = 0; i < 30 && reached.size < want; i++) {
+      const r = await api(path, { method: "POST", body: JSON.stringify(payload) }).catch(() => null);
+      if (r && r.ok && r.body.pod) reached.add(r.body.pod);
+    }
+    return { reached, want };
+  }
+  $("err-range").oninput = (e) => { $("err-out").textContent = `${e.target.value} %`; };
+  $("err-apply").onclick = async () => {
+    const rate = Number($("err-range").value) / 100;
+    const btn = $("err-apply"); btn.disabled = true;
+    const { reached, want } = await toAllPods("/admin/error-rate", { rate });
+    btn.disabled = false;
+    const msg = `Error rate ${(rate * 100).toFixed(0)} % set on ${reached.size} of ${want} pod(s): ${[...reached].map(shortPod).join(", ")}`;
+    log(msg); toast(msg);
+  };
+  $("err-heal").onclick = async () => {
+    const btn = $("err-heal"); btn.disabled = true;
+    const { reached, want } = await toAllPods("/admin/error-rate", { rate: 0 });
+    btn.disabled = false;
+    const msg = `Healed: error rate 0 on ${reached.size} of ${want} pod(s)`;
+    log(msg); toast(msg);
+  };
+  $("unready-btn").onclick = async () => {
+    const seconds = Number($("unready-sec").value);
+    // toggle-ready flips state; if we hit a pod that is (somehow) already unready, flip it back and retry
+    for (let i = 0; i < 4; i++) {
+      const r = await api("/admin/toggle-ready", { method: "POST", body: JSON.stringify({ seconds }) }).catch(() => null);
+      if (!r || !r.ok) break;
+      if (r.body.ready === false) {
+        const msg = `${shortPod(r.body.pod)} is now unready for ${seconds} s; the Service stops routing to it within ~10 s`;
+        log(msg); toast(msg); return;
+      }
+    }
+    toast("Couldn't make a pod unready; try again.");
+  };
+  $("live-btn").onclick = async () => {
+    if (!confirm("Make one pod's liveness probe fail? Kubernetes will restart that container in about 15 s.")) return;
+    const r = await api("/admin/break-liveness", { method: "POST" }).catch(() => null);
+    if (r && r.ok) {
+      const msg = `Liveness broken on ${shortPod(r.body.pod)}; expect a restart in ~15 s`;
+      log(msg); toast(msg);
+    } else toast("Request failed");
+  };
+
+  // ---------- time range ----------
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    minutes = Number(b.dataset.min);
+    document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    refreshInsights();
+  }));
+
+  // ---------- loop ----------
+  let resizeT;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(renderCharts, 120); });
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", renderCharts);
+  const tick = () => { refreshStats(); refreshInsights(); refreshOrders(); };
+  tick();
+  setInterval(() => { if (!document.hidden) tick(); }, 5000);
+})();
+</script>
+</body>
+</html>

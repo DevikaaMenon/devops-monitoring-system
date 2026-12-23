@@ -38,10 +38,12 @@ minikube_addons: [metrics-server]
 app_name: orders-api
 app_namespace: demo-app
 app_image: orders-api
-app_version: "1.0.0"
+app_version: "1.1.2"
 app_replicas: 2
 app_error_rate: "0.0"
 app_nodeport: 30080
+# The web console reads live numbers from Prometheus through the app (GET /api/insights)
+app_prometheus_url: "http://prometheus.{{ monitoring_namespace }}.svc.cluster.local:9090"
 loadgen_sleep_seconds: "0.3"
 quota_max_pods: 10
 

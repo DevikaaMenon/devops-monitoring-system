@@ -62,3 +62,34 @@ def test_metrics_endpoint_exposes_contract_metrics(client):
     # route template, not the raw URL, and /metrics itself is not counted
     assert 'endpoint="/"' in body
     assert 'endpoint="/metrics"' not in body
+
+
+def test_root_serves_json_to_clients_and_html_to_browsers(client):
+    resp = client.get("/")
+    assert resp.is_json and resp.get_json()["service"] == "orders-api"
+    resp = client.get("/", headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
+    assert resp.status_code == 200 and b"<!DOCTYPE html>" in resp.data
+    assert client.get("/ui").status_code == 200
+
+
+def test_stats_reports_this_pod(client):
+    client.post("/api/orders", json={"product": "phone", "quantity": 3})
+    body = client.get("/api/stats").get_json()
+    assert body["pod"] == "local" and body["ready"] and body["orders"] >= 1
+    assert body["units_by_product"]["phone"] >= 3
+
+
+def test_insights_without_prometheus(client, monkeypatch):
+    monkeypatch.setattr(app_module, "PROMETHEUS_URL", "")
+    assert client.get("/api/insights").get_json()["available"] is False
+    monkeypatch.setattr(app_module, "PROMETHEUS_URL", "http://127.0.0.1:9")   # nothing listens
+    body = client.get("/api/insights").get_json()
+    assert body["available"] is False and "unreachable" in body["reason"]
+
+
+def test_toggle_ready_restores_itself(client):
+    import time
+    assert client.post("/admin/toggle-ready", json={"seconds": 1}).get_json()["ready"] is False
+    assert client.get("/ready").status_code == 503
+    time.sleep(1.3)
+    assert client.get("/ready").status_code == 200
