@@ -38,7 +38,7 @@ minikube_addons: [metrics-server]
 app_name: orders-api
 app_namespace: demo-app
 app_image: orders-api
-app_version: "2.0.2"
+app_version: "2.0.3"
 app_replicas: 2
 app_error_rate: "0.0"
 app_nodeport: 30080

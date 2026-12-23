@@ -16,12 +16,12 @@ data:
             expr: |
               (sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready",status=~"5.."}[1m])) or vector(0))
               / sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1m]))
-          # User-facing latency: probes and the deliberately slow /api/slow are left out, otherwise the
-          # p95 depends on the traffic mix (more load = smaller probe share = /api/slow dominates).
+          # User-facing latency: only the business endpoints (/ and /api/orders). Probes, the deliberately
+          # slow /api/slow and the console's own API calls would otherwise move the p95 with the traffic mix.
           - record: orders_api:latency_p95:5m
             expr: |
               histogram_quantile(0.95, sum(rate(
-                http_request_duration_seconds_bucket{app="orders-api",endpoint!~"/health|/ready|/api/slow"}[5m])) by (le))
+                http_request_duration_seconds_bucket{app="orders-api",endpoint=~"/|/api/orders"}[5m])) by (le))
           # SLO: 99 % of user requests (probes excluded) succeed. 1 = whole budget left, 0 = used up.
           - record: orders_api:error_budget_remaining:1h
             expr: |

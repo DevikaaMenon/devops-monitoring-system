@@ -25,6 +25,27 @@
   },
   "panels": [
     {
+      "id": 900,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<style>body.page-dashboard { background: radial-gradient(60vw 48vw at 6% -12%, rgba(67, 56, 202, .20), transparent 62%), radial-gradient(48vw 42vw at 102% 12%, rgba(14, 116, 144, .15), transparent 62%), radial-gradient(44vw 38vw at 46% 112%, rgba(157, 23, 77, .09), transparent 62%), #06080e !important; background-attachment: fixed !important; } body.page-dashboard [class*=\"-page-wrapper\"], body.page-dashboard [class*=\"-page-container\"], body.page-dashboard [class*=\"-page-panes\"], body.page-dashboard [class*=\"-page-content\"], body.page-dashboard [class*=\"-body-wrapper\"], body.page-dashboard [class*=\"-dashboard-controls-chrome\"] { background: transparent !important; } body.page-dashboard header, body.page-dashboard [data-testid=\"data-testid navigation mega-menu\"], body.page-dashboard [data-testid=\"data-testid Nav toolbar\"] { background: rgba(10, 13, 22, .62) !important; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-color: rgba(255, 255, 255, .07) !important; } body.page-dashboard section[class*=\"-panel-container\"] { background: rgba(19, 23, 35, .56) !important; border: 1px solid rgba(255, 255, 255, .075) !important; border-radius: 14px !important; backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 14px 36px -18px rgba(0, 0, 0, .65); } body.page-dashboard section[class*=\"-panel-container\"]:hover { border-color: rgba(255, 255, 255, .12) !important; } body.page-dashboard [class*=\"-panel-title\"] { font-weight: 600; letter-spacing: -.005em; color: #eef1f8; } body.page-dashboard section[class*=\"-panel-container\"]:has(.oc-head) { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; } .oc-head { display: flex; align-items: center; gap: 18px; height: 100%; padding: 0 4px; font-size: 13px; } .oc-brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 14px; letter-spacing: -.02em; color: #eef1f8; } .oc-brand em { font-style: normal; font-weight: 500; color: #66718a; } .oc-mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #8b8cf8, #22d3ee); box-shadow: 0 6px 18px -6px rgba(139, 140, 248, .6); } .oc-mark svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .oc-nav { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); } .oc-nav a { padding: 4px 12px; border-radius: 8px; color: #9aa4ba !important; text-decoration: none !important; } .oc-nav a:hover { color: #eef1f8 !important; } .oc-nav a.on { color: #eef1f8 !important; background: rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); } .oc-out { margin-left: auto; color: #9aa4ba !important; text-decoration: none !important; padding: 4px 12px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .1); } .oc-out:hover { color: #eef1f8 !important; border-color: rgba(139, 140, 248, .45); }</style><div class=\"oc-head\"><span class=\"oc-brand\"><span class=\"oc-mark\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 9h14l-1.2 11H6.2z\"/><path d=\"M9 9a3 3 0 0 1 6 0\"/></svg></span>orders<em>/grafana</em></span><nav class=\"oc-nav\"><a href=\"/d/app-overview?${__url_time_range}\" class=\"\">Application</a><a href=\"/d/k8s-workloads?${__url_time_range}\" class=\"\">Kubernetes</a><a href=\"/d/node-platform?${__url_time_range}\" class=\"on\">Node &amp; platform</a></nav><a class=\"oc-out\" href=\"/\" target=\"_blank\" rel=\"noopener\" onclick=\"this.href=location.protocol+'//'+location.hostname+':30080/'\">Open console \u2197</a></div>",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
       "id": 1,
       "type": "gauge",
       "title": "Node CPU used",
@@ -34,7 +55,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 2,
         "w": 6,
         "h": 6
       },
@@ -58,15 +79,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#3ddc5a",
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#fbb315",
                 "value": 70
               },
               {
-                "color": "red",
+                "color": "#ff6b6b",
                 "value": 90
               }
             ]
@@ -96,7 +117,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 0,
+        "y": 2,
         "w": 6,
         "h": 6
       },
@@ -120,15 +141,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#3ddc5a",
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#fbb315",
                 "value": 70
               },
               {
-                "color": "red",
+                "color": "#ff6b6b",
                 "value": 90
               }
             ]
@@ -157,7 +178,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 2,
         "w": 6,
         "h": 6
       },
@@ -181,15 +202,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#3ddc5a",
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#fbb315",
                 "value": 70
               },
               {
-                "color": "red",
+                "color": "#ff6b6b",
                 "value": 90
               }
             ]
@@ -219,7 +240,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 0,
+        "y": 2,
         "w": 6,
         "h": 6
       },
@@ -245,7 +266,19 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "decimals": 0
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3ddc5a",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -273,7 +306,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 8,
         "w": 12,
         "h": 8
       },
@@ -308,9 +341,65 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "gradientMode": "opacity",
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "axisBorderShow": false
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1 min"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5 min"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "15 min"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ],
+            "_theme": true
+          }
+        ]
       },
       "options": {}
     },
@@ -324,7 +413,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 6,
+        "y": 8,
         "w": 12,
         "h": 8
       },
@@ -350,9 +439,49 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "Bps"
+          "unit": "Bps",
+          "custom": {
+            "lineWidth": 2,
+            "gradientMode": "opacity",
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "axisBorderShow": false
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "received"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sent (shown below 0)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ],
+            "_theme": true
+          }
+        ]
       },
       "options": {}
     },
@@ -366,7 +495,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -390,15 +519,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "#ff6b6b",
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#fbb315",
                 "value": 50
               },
               {
-                "color": "green",
+                "color": "#3ddc5a",
                 "value": 100
               }
             ]
@@ -408,14 +537,15 @@
       },
       "options": {
         "orientation": "horizontal",
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        }
+        },
+        "showUnfilled": true
       }
     },
     {
@@ -428,7 +558,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -445,9 +575,97 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "gradientMode": "opacity",
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "axisBorderShow": false
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kubernetes-pods"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kube-state-metrics"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prometheus"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "node-exporter"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kubernetes-cadvisor"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ],
+            "_theme": true
+          }
+        ]
       },
       "options": {},
       "description": "How long each scrape takes. A steady rise means a target is getting slow."
@@ -462,7 +680,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 24,
         "w": 6,
         "h": 6
       },
@@ -479,7 +697,19 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3ddc5a",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -505,7 +735,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 22,
+        "y": 24,
         "w": 9,
         "h": 6
       },
@@ -522,7 +752,18 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "gradientMode": "opacity",
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "axisBorderShow": false
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          }
         },
         "overrides": []
       },
@@ -538,7 +779,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 22,
+        "y": 24,
         "w": 9,
         "h": 6
       },
@@ -555,11 +796,132 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "lineWidth": 2,
+            "gradientMode": "opacity",
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "axisBorderShow": false
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^orders-api-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^loadgen-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^redis-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^prometheus-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^grafana-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^kube-state-metrics-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0aac23"
+                }
+              }
+            ],
+            "_theme": true
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^node-exporter-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ],
+            "_theme": true
+          }
+        ]
       },
       "options": {}
     }
-  ]
+  ],
+  "graphTooltip": 1
 }

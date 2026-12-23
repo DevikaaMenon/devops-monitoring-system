@@ -55,7 +55,7 @@
     url: "{{ verify_app_url }}/api/stats"
     return_content: true
   register: verify_store
-  until: verify_store.json is defined and verify_store.json.store.up and verify_store.json.store.backend == 'redis'
+  until: (verify_store.json.store | default({})).up | default(false) and verify_store.json.store.backend == 'redis'
   retries: 10
   delay: 6
 
@@ -64,7 +64,7 @@
     url: "{{ verify_app_url }}/api/cluster"
     return_content: true
   register: verify_cluster
-  until: verify_cluster.json is defined and verify_cluster.json.available
+  until: verify_cluster.json.available | default(false)
   retries: 5
   delay: 6
 
@@ -76,7 +76,7 @@
     force_basic_auth: true
     return_content: true
   register: verify_ds
-  until: verify_ds.json is defined and verify_ds.json.status == 'OK'
+  until: (verify_ds.json | default({})).status | default('') == 'OK'
   retries: 12
   delay: 10
   no_log: true

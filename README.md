@@ -60,6 +60,12 @@ cd app && KUBE_PROXY_URL=http://127.0.0.1:8001 PROMETHEUS_URL=http://$(minikube 
   REDIS_URL=redis://127.0.0.1:16379/0 python app.py        # http://localhost:8000
 ```
 
+**Grafana theme.** The dashboards share the console's look: a frosted header strip with links between the three dashboards and back to the console, and the console's colours for series and thresholds. [scripts/grafana_theme.py](scripts/grafana_theme.py) writes this into the dashboard JSON from [grafana/theme/](grafana/theme/). Run it after you edit a dashboard. CI runs it with `--check`. The stylesheet sits in an HTML text panel, so Grafana runs with `GF_PANELS_DISABLE_SANITIZE_HTML=true`. Without that setting Grafana removes the `<style>` and the dashboards keep the default look. Turn it off only if people you don't trust can edit dashboards.
+
+```bash
+python3 scripts/grafana_theme.py          # after editing anything in grafana/dashboards/ or grafana/theme/
+```
+
 Other commands:
 
 ```bash
@@ -86,16 +92,16 @@ python app.py                # http://localhost:8000 (orders kept in memory with
 **In Docker:**
 
 ```bash
-docker build -t orders-api:2.0.2 app/
-docker run -d --name orders-test -p 8000:8000 orders-api:2.0.2
-curl -s localhost:8000/ | jq          # {"pod":"local","service":"orders-api","version":"2.0.2"}
+docker build -t orders-api:2.0.3 app/
+docker run -d --name orders-test -p 8000:8000 orders-api:2.0.3
+curl -s localhost:8000/ | jq          # {"pod":"local","service":"orders-api","version":"2.0.3"}
 docker rm -f orders-test
 ```
 
 **On Minikube by hand** (what Ansible's `app_deploy` role does for you):
 
 ```bash
-minikube image load orders-api:2.0.2
+minikube image load orders-api:2.0.3
 kubectl apply -f k8s/app/
 kubectl -n demo-app rollout status deploy/orders-api
 curl -s http://$(minikube ip):30080/ | jq
@@ -154,7 +160,7 @@ If `minikube ip` isn't reachable from your browser, run `minikube service <name>
 
 | Problem | Fix |
 |---|---|
-| Pods stuck in `ErrImagePull` / `ImagePullBackOff` | The image isn't inside Minikube: `minikube image load orders-api:2.0.2`, check with `minikube image ls \| grep orders` |
+| Pods stuck in `ErrImagePull` / `ImagePullBackOff` | The image isn't inside Minikube: `minikube image load orders-api:2.0.3`, check with `minikube image ls \| grep orders` |
 | `CrashLoopBackOff` | `kubectl -n demo-app logs <pod> --previous` |
 | Pod `0/1` READY forever | Readiness is failing: `kubectl -n demo-app describe pod <pod>`, look at Events. If you ran `chaos.sh unready`, run it again |
 | `OOMKilled` | Raise the memory limit in the Deployment to 192Mi |
@@ -172,6 +178,7 @@ app/                  Flask app, tests, Dockerfile
 k8s/app/              app Kubernetes files (k8s/app/optional/ = autoscaler, not applied by default)
 k8s/monitoring/       Prometheus, Grafana, exporters
 grafana/dashboards/   one dashboard JSON per member
+grafana/theme/        stylesheet and header strip shared by the dashboards
 ansible/              playbooks and roles
 scripts/              check-env, chaos and helper scripts
 docs/                 plan, guide, contract, tests, demo

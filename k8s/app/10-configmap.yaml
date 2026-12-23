@@ -4,7 +4,7 @@ metadata:
   name: orders-api-config
   namespace: demo-app
 data:
-  APP_VERSION: "2.0.2"
+  APP_VERSION: "2.0.3"
   ERROR_RATE: "0.0"
   PROMETHEUS_URL: "http://prometheus.monitoring.svc.cluster.local:9090"
   REDIS_URL: "redis://redis.demo-app.svc.cluster.local:6379/0"

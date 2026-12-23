@@ -31,7 +31,7 @@ spec:
       terminationGracePeriodSeconds: 20
       containers:
         - name: orders-api
-          image: orders-api:2.0.2
+          image: orders-api:2.0.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

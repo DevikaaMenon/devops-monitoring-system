@@ -250,7 +250,7 @@ _RANGE_QUERIES = {
     "request_rate": 'orders_api:http_requests:rate1m',
     "error_ratio": 'orders_api:http_errors:ratio1m',
     "pod_rate": 'sum by (pod) (rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1m]))',
-    "latency_p95": 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{app="orders-api",endpoint!~"/health|/ready|/api/slow"}[1m])))',
+    "latency_p95": 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{app="orders-api",endpoint=~"/|/api/orders"}[1m])))',
     "replicas": 'sum(kube_deployment_status_replicas_available{deployment="orders-api"})',
     "pod_cpu": 'sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="demo-app",container!=""}[1m]))',
     "pod_memory": 'sum by (pod) (container_memory_working_set_bytes{namespace="demo-app",container!=""})',

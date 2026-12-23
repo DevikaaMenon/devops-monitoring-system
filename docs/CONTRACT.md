@@ -10,7 +10,7 @@ These are the names, ports and metrics that more than one person's work depends 
 |---|---|
 | Name | `orders-api` |
 | Port | `8000` |
-| Image | `orders-api:2.0.2`. Bump the version on every code change. Never use `latest`. |
+| Image | `orders-api:2.0.3`. Bump the version on every code change. Never use `latest`. |
 | Namespace | `demo-app` (the monitoring stack goes in `monitoring`) |
 | Label | `app.kubernetes.io/name: orders-api` |
 | Annotations (so Prometheus finds it) | `prometheus.io/scrape: "true"`, `prometheus.io/port: "8000"`, `prometheus.io/path: "/metrics"` |

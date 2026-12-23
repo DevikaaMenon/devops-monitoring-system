@@ -53,6 +53,8 @@ jobs:
           open("/tmp/rules.yml", "w").write(cm["data"]["orders-api.yml"])
           PY
           docker run --rm -v /tmp/rules.yml:/rules.yml:ro --entrypoint promtool prom/prometheus:v3.15.1 check rules /rules.yml
+      - name: Dashboards carry the current Grafana theme
+        run: python3 scripts/grafana_theme.py --check
       - name: Dashboards are valid JSON with the contract UIDs
         run: |
           python3 - <<'PY'
