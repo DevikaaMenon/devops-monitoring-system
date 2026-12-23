@@ -17,8 +17,19 @@ data:
             expr: |
               (sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready",status=~"5.."}[1m])) or vector(0))
               / sum(rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1m]))
+          # User-facing latency: probes and the deliberately slow /api/slow are left out, otherwise the
+          # p95 depends on the traffic mix (more load = smaller probe share = /api/slow dominates).
           - record: orders_api:latency_p95:5m
-            expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app="orders-api"}[5m])) by (le))
+            expr: |
+              histogram_quantile(0.95, sum(rate(
+                http_request_duration_seconds_bucket{app="orders-api",endpoint!~"/health|/ready|/api/slow"}[5m])) by (le))
+          # SLO: 99 % of user requests (probes excluded) succeed. 1 = whole budget left, 0 = used up.
+          - record: orders_api:error_budget_remaining:1h
+            expr: |
+              1 - (
+                (sum(increase(http_requests_total{app="orders-api",endpoint!~"/health|/ready",status=~"5.."}[1h])) or vector(0))
+                / sum(increase(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1h]))
+              ) / 0.01
       - name: orders-api.alerts
         rules:
           - alert: OrdersApiHighErrorRate
@@ -40,6 +51,12 @@ data:
             labels: { severity: warning }
             annotations:
               summary: "Container {{ $labels.container }} in {{ $labels.pod }} restarted"
+          - alert: OrdersDatabaseDown
+            expr: min(orders_store_up{app="orders-api"}) == 0
+            for: 30s
+            labels: { severity: critical }
+            annotations:
+              summary: "orders-api cannot reach its Redis order database"
           - alert: ScrapeTargetDown
             expr: up == 0
             for: 1m

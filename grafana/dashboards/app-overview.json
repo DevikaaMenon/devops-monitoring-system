@@ -223,7 +223,7 @@
       "id": 4,
       "type": "stat",
       "title": "p95 latency",
-      "description": "95 % of requests finished faster than this (5 min window).",
+      "description": "95 % of user requests finished faster than this (5 min window). Probes and /api/slow are left out; see Latency by endpoint.",
       "gridPos": {
         "x": 18,
         "y": 0,
@@ -398,7 +398,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Latency p50 / p95 / p99",
-      "description": "Response-time percentiles over all endpoints, from the histogram buckets.",
+      "description": "Response-time percentiles of user requests (probes and /api/slow left out), from the histogram buckets.",
       "gridPos": {
         "x": 0,
         "y": 12,
@@ -416,7 +416,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.5, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\",endpoint!~\"/health|/ready|/api/slow\"}[5m])) by (le))",
           "legendFormat": "p50"
         },
         {
@@ -425,7 +425,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\",endpoint!~\"/health|/ready|/api/slow\"}[5m])) by (le))",
           "legendFormat": "p95"
         },
         {
@@ -434,7 +434,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{app=\"orders-api\",endpoint!~\"/health|/ready|/api/slow\"}[5m])) by (le))",
           "legendFormat": "p99"
         }
       ],
