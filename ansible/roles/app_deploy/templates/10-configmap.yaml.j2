@@ -7,3 +7,4 @@ data:
   APP_VERSION: "{{ app_version }}"
   ERROR_RATE: "{{ app_error_rate }}"
   PROMETHEUS_URL: "{{ app_prometheus_url }}"
+  REDIS_URL: "redis://redis.{{ app_namespace }}.svc.cluster.local:6379/0"

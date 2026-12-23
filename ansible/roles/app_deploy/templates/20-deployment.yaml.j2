@@ -28,6 +28,7 @@ spec:
         prometheus.io/path: "/metrics"
         checksum/config: "{{ lookup('template', '10-configmap.yaml.j2') | hash('sha256') }}"
     spec:
+      serviceAccountName: {{ app_name }}
       terminationGracePeriodSeconds: 20
       containers:
         - name: {{ app_name }}

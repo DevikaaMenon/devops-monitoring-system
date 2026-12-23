@@ -1,0 +1,40 @@
+# The console (GET /api/cluster) reads the app's own namespace and can delete pods and
+# change replica counts there, nothing else. Demo only: these endpoints have no login.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ app_name }}
+  namespace: {{ app_namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ app_name }}-console
+  namespace: {{ app_namespace }}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, delete]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ app_name }}-console
+  namespace: {{ app_namespace }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ app_name }}
+    namespace: {{ app_namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ app_name }}-console

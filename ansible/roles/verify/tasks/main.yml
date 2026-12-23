@@ -50,6 +50,24 @@
   retries: 18
   delay: 10
 
+- name: Orders can be written to and read from the Redis database
+  ansible.builtin.uri:
+    url: "{{ verify_app_url }}/api/stats"
+    return_content: true
+  register: verify_store
+  until: verify_store.json is defined and verify_store.json.store.up and verify_store.json.store.backend == 'redis'
+  retries: 10
+  delay: 6
+
+- name: The console's cluster view can read the namespace (service account + Role)
+  ansible.builtin.uri:
+    url: "{{ verify_app_url }}/api/cluster"
+    return_content: true
+  register: verify_cluster
+  until: verify_cluster.json is defined and verify_cluster.json.available
+  retries: 5
+  delay: 6
+
 - name: Grafana's Prometheus data source is healthy
   ansible.builtin.uri:
     url: "{{ verify_graf_url }}/api/datasources/uid/prometheus/health"
@@ -86,3 +104,4 @@
       - "Prometheus: {{ verify_prom_url }}/targets"
       - "Grafana:    {{ verify_graf_url }}  (user {{ grafana_admin_user }}; password in the Vault)"
       - "Targets up: {{ verify_targets.json.data.activeTargets | length }} · app pods seen by Prometheus: {{ verify_count.json.data.result[0].value[1] }}"
+      - "Orders in Redis: {{ verify_store.json.orders }} · pods visible to the console: {{ verify_cluster.json.pods | length }}"

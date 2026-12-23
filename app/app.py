@@ -1,6 +1,7 @@
-"""orders-api: a small order service instrumented for Prometheus.
+"""orders-api: an order service instrumented for Prometheus, with a web console.
 
-Names, ports and metrics are fixed by docs/CONTRACT.md.
+Names, ports and metrics are fixed by docs/CONTRACT.md. Orders live in Redis
+(store.py); the console's cluster view talks to the Kubernetes API (kube.py).
 """
 import json
 import os
@@ -16,6 +17,9 @@ from flask import Flask, Response, g, jsonify, request, send_from_directory
 from prometheus_client import (CONTENT_TYPE_LATEST, Counter, Gauge, Histogram,
                                generate_latest)
 
+from kube import Kube, KubeError
+from store import StoreError, make_store
+
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
 
@@ -25,7 +29,12 @@ PRODUCTS = ["book", "laptop", "phone", "headphones", "keyboard"]
 # In the cluster: http://prometheus.monitoring.svc.cluster.local:9090 (from the ConfigMap).
 # Unset (e.g. `python app.py` on a laptop): the console simply hides the live metrics.
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "").rstrip("/")
+REDIS_URL = os.getenv("REDIS_URL", "")
 STARTED_AT = time.time()
+# What the console may change, and how far. The highest values together stay inside
+# the namespace quota (10 pods), with room for one extra pod during a rolling update.
+SCALABLE = {"orders-api": (1, 5), "loadgen": (0, 3), "redis": (0, 1)}
+DELETABLE_APPS = {"orders-api", "loadgen", "redis"}
 
 # ---------- Prometheus metrics (names fixed by docs/CONTRACT.md) ----------
 REQUESTS = Counter("http_requests_total", "Total HTTP requests",
@@ -35,16 +44,28 @@ LATENCY = Histogram("http_request_duration_seconds", "HTTP request latency",
                     buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5))
 IN_PROGRESS = Gauge("http_requests_in_progress", "Requests currently being served")
 ORDERS_CREATED = Counter("orders_created_total", "Orders created", ["product"])
-ORDERS_IN_STORE = Gauge("orders_in_store", "Orders currently held in memory")
+ORDERS_IN_STORE = Gauge("orders_in_store", "Orders in the store (shared by all replicas when Redis is used)")
 APP_INFO = Gauge("app_info", "Static build information", ["version"])
 APP_INFO.labels(version=APP_VERSION).set(1)
 
-# ---------- in-memory state ----------
-_orders = []
-_lock = threading.Lock()
-_orders_by_product = {p: 0 for p in PRODUCTS}
+# ---------- state ----------
+store = make_store(REDIS_URL, PRODUCTS)
+kube = Kube()
 state = {"healthy": True, "ready": True,
          "error_rate": float(os.getenv("ERROR_RATE", "0.0"))}
+
+
+def _watch_store():
+    # Keeps orders_store_up current even when no orders arrive.
+    while True:
+        try:
+            store.ping()
+        except StoreError:
+            pass
+        time.sleep(5)
+
+
+threading.Thread(target=_watch_store, daemon=True, name="store-watch").start()
 
 
 # ---------- instrumentation middleware ----------
@@ -84,10 +105,22 @@ def ui():
     return send_from_directory(STATIC_DIR, "index.html")
 
 
+def _store_down(exc):
+    return jsonify(error="order database unavailable", detail=str(exc)), 503
+
+
 @app.get("/api/orders")
 def list_orders():
-    with _lock:
-        return jsonify(count=len(_orders), orders=_orders[-20:])
+    try:
+        limit = max(1, min(int(request.args.get("limit", 20)), 100))
+    except ValueError:
+        limit = 20
+    try:
+        orders, count = store.recent(limit)
+    except StoreError as exc:
+        return _store_down(exc)
+    ORDERS_IN_STORE.set(count)
+    return jsonify(count=count, orders=orders, store=store.backend)
 
 
 @app.post("/api/orders")
@@ -104,13 +137,14 @@ def create_order():
         return jsonify(error="quantity must be an integer"), 400
     if quantity < 1:
         return jsonify(error="quantity must be at least 1"), 400
-    time.sleep(random.uniform(0.005, 0.05))   # simulate DB write latency
-    with _lock:
-        order = {"id": len(_orders) + 1, "product": product,
-                 "quantity": quantity, "served_by": POD_NAME}
-        _orders.append(order)
-        _orders_by_product[product] += quantity
-        ORDERS_IN_STORE.set(len(_orders))
+    if quantity > 99:
+        return jsonify(error="quantity must be at most 99"), 400
+    time.sleep(random.uniform(0.005, 0.03))   # simulate payment/validation work
+    try:
+        order, count = store.add(product, quantity, POD_NAME)
+    except StoreError as exc:
+        return _store_down(exc)
+    ORDERS_IN_STORE.set(count)
     ORDERS_CREATED.labels(product=product).inc()
     return jsonify(order), 201
 
@@ -124,15 +158,72 @@ def slow():
 
 @app.get("/api/stats")
 def stats():
-    """State of the pod that answered (each replica has its own in-memory store)."""
-    with _lock:
-        count = len(_orders)
-        by_product = dict(_orders_by_product)
-    return jsonify(pod=POD_NAME, version=APP_VERSION,
-                   uptime_seconds=round(time.time() - STARTED_AT),
-                   healthy=state["healthy"], ready=state["ready"],
-                   error_rate=state["error_rate"], orders=count,
-                   units_by_product=by_product)
+    """State of the pod that answered, plus the shared order totals."""
+    body = {"pod": POD_NAME, "version": APP_VERSION,
+            "uptime_seconds": round(time.time() - STARTED_AT),
+            "healthy": state["healthy"], "ready": state["ready"],
+            "error_rate": state["error_rate"],
+            "store": {"backend": store.backend, "up": True}}
+    try:
+        body.update(store.summary())
+    except StoreError as exc:
+        body["store"] = {"backend": store.backend, "up": False, "error": str(exc)}
+    return jsonify(body)
+
+
+# ---------- cluster view and controls for the console ----------
+def _kube_unavailable():
+    return jsonify(available=False, reason="not running in Kubernetes"), 503
+
+
+@app.get("/api/cluster")
+def cluster():
+    if not kube.available:
+        return jsonify(available=False, reason="not running in Kubernetes")
+    try:
+        pods, deps, events = (_pool.submit(kube.pods), _pool.submit(kube.deployments),
+                              _pool.submit(kube.events))
+        return jsonify(available=True, namespace=kube.namespace, pods=pods.result(),
+                       deployments=deps.result(), events=events.result(),
+                       limits={k: {"min": lo, "max": hi} for k, (lo, hi) in SCALABLE.items()})
+    except KubeError as exc:
+        return jsonify(available=False, reason=str(exc))
+
+
+@app.post("/api/cluster/scale")
+def cluster_scale():
+    if not kube.available:
+        return _kube_unavailable()
+    body = request.get_json(silent=True) or {}
+    name = body.get("deployment")
+    if name not in SCALABLE:
+        return jsonify(error=f"deployment must be one of {sorted(SCALABLE)}"), 400
+    lo, hi = SCALABLE[name]
+    try:
+        replicas = int(body.get("replicas"))
+    except (TypeError, ValueError):
+        return jsonify(error="replicas must be an integer"), 400
+    if not lo <= replicas <= hi:
+        return jsonify(error=f"{name} can be scaled from {lo} to {hi}"), 400
+    try:
+        return jsonify(deployment=name, replicas=kube.scale(name, replicas), pod=POD_NAME)
+    except KubeError as exc:
+        return jsonify(error=str(exc)), exc.status if 400 <= exc.status < 600 else 502
+
+
+@app.post("/api/cluster/delete-pod")
+def cluster_delete_pod():
+    if not kube.available:
+        return _kube_unavailable()
+    name = (request.get_json(silent=True) or {}).get("pod", "")
+    try:
+        pod = next((p for p in kube.pods() if p["name"] == name), None)
+        if pod is None or pod["app"] not in DELETABLE_APPS:
+            return jsonify(error="no such pod in this namespace"), 404
+        kube.delete_pod(name)
+    except KubeError as exc:
+        return jsonify(error=str(exc)), exc.status if 400 <= exc.status < 600 else 502
+    return jsonify(deleted=name, by=POD_NAME), 202
 
 
 # ---------- live monitoring summary for the web console ----------
@@ -146,11 +237,23 @@ _INSTANT_QUERIES = {
     "replicas_available": 'sum(kube_deployment_status_replicas_available{deployment="orders-api"})',
     "restarts_15m": 'sum(increase(kube_pod_container_status_restarts_total{namespace="demo-app",container="orders-api"}[15m]))',
     "orders_rate": 'sum(rate(orders_created_total{app="orders-api"}[1m]))',
+    # SLO: 99 % of user requests succeed. Availability over the last hour, probes excluded.
+    "availability_1h": '1 - ((sum(increase(http_requests_total{app="orders-api",endpoint!~"/health|/ready",status=~"5.."}[1h])) or vector(0))'
+                       ' / sum(increase(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1h])))',
+    "db_up": 'min(orders_store_up{app="orders-api"})',
+    "db_latency_p95": 'histogram_quantile(0.95, sum by (le) (rate(orders_store_operation_seconds_bucket{app="orders-api"}[5m])))',
+    "db_ops": 'sum(rate(redis_commands_processed_total[1m]))',
+    "db_memory": 'max(redis_memory_used_bytes)',
+    "db_clients": 'max(redis_connected_clients)',
 }
 _RANGE_QUERIES = {
     "request_rate": 'orders_api:http_requests:rate1m',
     "error_ratio": 'orders_api:http_errors:ratio1m',
     "pod_rate": 'sum by (pod) (rate(http_requests_total{app="orders-api",endpoint!~"/health|/ready"}[1m]))',
+    "latency_p95": 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{app="orders-api",endpoint!~"/health|/ready|/api/slow"}[1m])))',
+    "replicas": 'sum(kube_deployment_status_replicas_available{deployment="orders-api"})',
+    "pod_cpu": 'sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="demo-app",container!=""}[1m]))',
+    "pod_memory": 'sum by (pod) (container_memory_working_set_bytes{namespace="demo-app",container!=""})',
 }
 _pool = ThreadPoolExecutor(max_workers=8)
 

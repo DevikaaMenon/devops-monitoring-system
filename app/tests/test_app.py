@@ -93,3 +93,53 @@ def test_toggle_ready_restores_itself(client):
     assert client.get("/ready").status_code == 503
     time.sleep(1.3)
     assert client.get("/ready").status_code == 200
+
+
+def test_orders_are_listed_newest_first(client):
+    a = client.post("/api/orders", json={"product": "book"}).get_json()["id"]
+    b = client.post("/api/orders", json={"product": "phone"}).get_json()["id"]
+    ids = [o["id"] for o in client.get("/api/orders").get_json()["orders"]]
+    assert ids.index(b) < ids.index(a)
+
+
+def test_database_down_returns_503_and_counts_error(client, monkeypatch):
+    from store import RedisStore
+    monkeypatch.setattr(app_module, "store", RedisStore("redis://127.0.0.1:9/0", app_module.PRODUCTS))
+    assert client.post("/api/orders", json={"product": "book"}).status_code == 503
+    assert client.get("/api/orders").status_code == 503
+    body = client.get("/api/stats").get_json()
+    assert body["store"]["up"] is False
+    assert metric_value(client, "orders_store_up") == 0
+    assert metric_value(client, 'orders_store_errors_total{operation="add"}') >= 1
+    assert client.get("/ready").status_code == 200      # readiness does not depend on the database
+
+
+def test_cluster_endpoints_outside_kubernetes(client):
+    assert client.get("/api/cluster").get_json()["available"] is False
+    assert client.post("/api/cluster/scale", json={"deployment": "orders-api", "replicas": 3}).status_code == 503
+    assert client.post("/api/cluster/delete-pod", json={"pod": "x"}).status_code == 503
+
+
+def test_scale_limits(client, monkeypatch):
+    class FakeKube:
+        available = True
+        def scale(self, name, replicas):
+            return replicas
+    monkeypatch.setattr(app_module, "kube", FakeKube())
+    assert client.post("/api/cluster/scale", json={"deployment": "orders-api", "replicas": 3}).status_code == 200
+    assert client.post("/api/cluster/scale", json={"deployment": "orders-api", "replicas": 9}).status_code == 400
+    assert client.post("/api/cluster/scale", json={"deployment": "prometheus", "replicas": 1}).status_code == 400
+    assert client.post("/api/cluster/scale", json={"deployment": "redis", "replicas": "x"}).status_code == 400
+
+
+def test_console_assets_are_served(client):
+    assert client.get("/static/console.js").status_code == 200
+    assert client.get("/static/console.css").status_code == 200
+
+
+def test_kube_scale_to_zero_reply_without_replicas(monkeypatch):
+    # The API server omits "replicas" from the Scale reply when it is 0.
+    from kube import Kube
+    k = Kube(sa_dir="/nonexistent")
+    monkeypatch.setattr(k, "_request", lambda *a, **kw: {"spec": {}})
+    assert k.scale("redis", 0) == 0
