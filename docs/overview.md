@@ -16,14 +16,20 @@ In the demo, we break things and scale things, and the dashboards react.
 flowchart LR
   A[Ansible] -->|installs + deploys| K
   subgraph K[Kubernetes cluster - Minikube]
-    APP[orders-api pods<br>/metrics]
+    APP[orders-api pods<br>/metrics + console]
+    R[(Redis + PVC<br>redis_exporter)]
     LG[load generator] --> APP
+    APP -->|orders| R
+    APP -->|/api/cluster| KA[Kubernetes API]
+    APP -->|/api/insights| P
     P[Prometheus] -->|scrapes| APP
-    P -->|scrapes| X[node-exporter<br>kube-state-metrics]
+    P -->|scrapes| R
+    P -->|scrapes| X[node-exporter<br>kube-state-metrics<br>cAdvisor]
     G[Grafana] -->|queries| P
   end
   D[Docker] -->|builds image| APP
-  U[Browser] --> G
+  U[Browser] --> APP
+  U --> G
 ```
 
 1. Docker builds the app into an image.

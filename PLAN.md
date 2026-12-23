@@ -89,6 +89,13 @@ Each person also builds one Grafana dashboard and one Ansible role, and tests so
 - [ ] [T10.4](docs/guide.md#t104-demo-runbook-and-rehearsals) Rehearse the demo twice · 3 h
 - [ ] [T11.5](docs/guide.md#phase-11-documentation-and-diagrams) Your screenshots · 1 h · _Divyanth ✓_
 
+## Version 2.0 (added 2026-12-23)
+
+- [x] Redis order database with a PersistentVolumeClaim and redis_exporter; orders shared by all replicas
+- [x] Console: glass UI with Overview, Cluster, Orders and Chaos views; SLO and error budget; Kubernetes events; scaling and pod deletion through a namespaced Role
+- [x] New scenarios S10 (database outage) and S11 (traffic surge); new alert `OrdersDatabaseDown`
+- [x] GitHub Actions CI: pytest, yamllint, ansible-lint, promtool, dashboard check, image build and smoke test
+
 ## Other docs
 
 - [docs/overview.md](docs/overview.md): what we're building and why

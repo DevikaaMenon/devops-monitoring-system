@@ -36,6 +36,8 @@ Checked 2026-11-30 on Devika's laptop: Minikube profile `proj31` (4 CPU / 6 GB),
 | S8 restore | `ansible-playbook deploy.yml --tags app` | Ansible puts the declared 2 replicas back (drift corrected) | Only `20-deployment.yaml` reported `changed`; back to 2/2 | ✅ |
 | S9 | `kubectl -n demo-app run hey --image=williamyeh/hey --restart=Never -- -z 75s -c 30 http://orders-api/api/orders` | CPU vs limit near 100 % (throttled at 250m); node CPU rises | CPU vs limit: 1 % → **100 %** and 83 % for the two pods; node CPU 7.4 % → 12.4 %; 264 req/s, 19 864 × 200, average 113 ms on the client | ✅ |
 
+Since 2.0 the namespace also runs Redis, so S8 now tops out at 8 app pods (8 + loadgen + redis = 10).
+
 **Finding (S9):** the client saw average latency rise from about 10 ms to 113 ms, but the app's own p95 (`orders_api:latency_p95:5m`) did not rise. The histogram only times the Flask handler, not the time a request waits in gunicorn's queue when all 4 threads are busy. CPU throttling is visible in the container metrics, but queueing delay is not. That's worth a line in the limitations, or a fix later (more threads, or measure at the Service/ingress).
 
 ## Scaling: S5–S7 (Bhavana, T10.2)
@@ -49,3 +51,18 @@ Checked 2026-12-01 on Minikube profile `proj31`, loadgen running, Prometheus scr
 | S7 | `kubectl -n demo-app scale deploy/orders-api --replicas=4`, then `ansible-playbook deploy.yml --tags app` | kubectl creates drift; Ansible puts back the declared 2 | 4/4 after kubectl; Ansible changed only `20-deployment.yaml`; back to 2/2 | ✅ |
 
 **Why S5 matters:** nobody edited `prometheus.yml`. The `kubernetes-pods` job asks the Kubernetes API for pods with the `prometheus.io/scrape` annotation, so new replicas are scraped as soon as they're Running. **Why S7 matters:** the declared state lives in Git (`group_vars`), so a manual change is undone by the next Ansible run.
+
+## Console scenarios: S1, S10, S11 (2.0)
+
+Checked 2026-12-23 on Minikube profile `proj31` (4 CPU / 6 GB), release 2.0.1–2.0.2, through the console's API (the same calls its buttons make).
+
+| ID | Action in the console | Expected | Observed | Pass |
+|---|---|---|---|---|
+| S1 | Chaos → Kill a pod (`POST /api/cluster/delete-pod`) | Deployment replaces the pod | Pod deleted; 2/2 Ready again after 6 s | ✅ |
+| S10 | Chaos → Stop Redis (scale `redis` to 0), then Start | Orders fail with 503; pods stay Ready; `OrdersDatabaseDown` fires; no orders lost | `POST /api/orders` → 503, `/ready` 200, console still served; `orders_store_up` 0; `OrdersDatabaseDown` **firing** after ~60 s, `OrdersApiHighErrorRate` pending; after Start, orders accepted again within 3 s; order count 481 → 485 (nothing lost, data on the PVC) | ✅ |
+| S11 | Chaos → Traffic surge, load generators 1 → 3 | Throughput rises in steps; user latency stays flat | 3.7 → 10.3 req/s; p95 44 → 43 ms; CPU per pod visible on the Cluster view | ✅ |
+| Limits | Scale orders-api to 9 from the API | Refused (max 5 keeps the namespace inside its quota) | `400 orders-api can be scaled from 1 to 5` | ✅ |
+
+**Findings fixed in 2.0.2:**
+- Scaling to 0 answered 500 although the scale happened: the API server leaves `replicas` out of the reply when it is 0.
+- The headline p95 (`orders_api:latency_p95:5m`, Grafana's percentile panel) rose from 45 ms to 646 ms during S11 although the app was not slower. Probes and the deliberately slow `/api/slow` were included, so a bigger traffic share for `/api/slow` moved the 95th percentile. Both now leave them out; *Latency by endpoint* still shows `/api/slow` on its own.

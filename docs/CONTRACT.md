@@ -10,11 +10,12 @@ These are the names, ports and metrics that more than one person's work depends 
 |---|---|
 | Name | `orders-api` |
 | Port | `8000` |
-| Image | `orders-api:1.1.2`. Bump the version on every code change. Never use `latest`. |
+| Image | `orders-api:2.0.2`. Bump the version on every code change. Never use `latest`. |
 | Namespace | `demo-app` (the monitoring stack goes in `monitoring`) |
 | Label | `app.kubernetes.io/name: orders-api` |
 | Annotations (so Prometheus finds it) | `prometheus.io/scrape: "true"`, `prometheus.io/port: "8000"`, `prometheus.io/path: "/metrics"` |
 | Service | `orders-api`, port 80, NodePort `30080` |
+| Database | Service `redis:6379` in `demo-app`, `REDIS_URL` in the app ConfigMap |
 
 ## App endpoints
 
@@ -32,6 +33,7 @@ These are the names, ports and metrics that more than one person's work depends 
 | `GET /metrics` | Metrics for Prometheus |
 | `GET /api/stats` | State of the pod that answered (added in 1.1) |
 | `GET /api/insights` | Fixed Prometheus queries for the web console (added in 1.1; needs `PROMETHEUS_URL`) |
+| `GET /api/cluster`, `POST /api/cluster/scale`, `POST /api/cluster/delete-pod` | Cluster view and controls for the console (added in 2.0; service account `orders-api`) |
 
 `GET /` returns the JSON above to any client that doesn't prefer HTML; browsers get the web console (since 1.1).
 
@@ -45,6 +47,9 @@ These are the names, ports and metrics that more than one person's work depends 
 | `orders_created_total` | counter | `product` |
 | `orders_in_store` | gauge | none |
 | `app_info` | gauge (always 1) | `version` |
+| `orders_store_up` | gauge | none (1 = Redis answered the last check) |
+| `orders_store_operation_seconds` | histogram | `operation` |
+| `orders_store_errors_total` | counter | `operation` |
 
 `endpoint` is the route (like `/api/orders`), never the full URL. Prometheus adds the labels `namespace`, `pod`, `app` and `node`. Dashboards filter with `app="orders-api"`.
 
@@ -72,6 +77,7 @@ Checked on 2026-11-26.
 | kube-state-metrics | `registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0` |
 | Grafana | `grafana/grafana:13.2.6` |
 | Load generator | `curlimages/curl:8.23.0` |
+| Order database | `redis:8.12.2-alpine` + `oliver006/redis_exporter:v1.100.0-alpine`; Python client `redis` 8.2.1 |
 | Ansible | ansible-core 2.21.x (2.22 needs Python 3.13; Ubuntu 24.04 has 3.12) |
 | Ansible collections | kubernetes.core 6.x, community.docker 5.x, ansible.posix 2.x |
 
